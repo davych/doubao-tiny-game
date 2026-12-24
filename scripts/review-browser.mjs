@@ -149,10 +149,15 @@ const linkDetail = await page.$$eval('#links .link-row', (rows) => rows.map((row
   flow: Number(row.querySelector('.link-flow-value')?.textContent?.trim() ?? 'NaN'),
 })));
 const linksOk = linkRows === linkConfigCount && linkDetail.every((l) => Number.isFinite(l.flow) && l.flow >= 0 && l.flow <= 100 && l.endpoints.length > 0);
-log(`T07 nodes-network: nodeCount=${nodeRows} nodeValues=${nodeValues.length} inRange=${nodesOk} links=${linkRows} linksConfig=${linkConfigCount} linksOk=${linksOk}`);
+// 地图场景：六个节点标记就位，每个节点带本地规则生成的确定性反馈文案。
+const mapNodeCount = await page.locator('.map-node').count();
+const mapFeedback = await page.$$eval('.map-node .node-feedback', (els) => els.map((el) => el.textContent.trim()));
+const mapOk = mapNodeCount === 6 && mapFeedback.length === 6 && mapFeedback.every((text) => text.length > 0);
+log(`T07 nodes-network: nodeCount=${nodeRows} nodeValues=${nodeValues.length} inRange=${nodesOk} links=${linkRows} linksConfig=${linkConfigCount} linksOk=${linksOk} mapNodes=${mapNodeCount} mapFeedback=${mapFeedback.length} mapOk=${mapOk}`);
 if (!nodesOk) fail(`T07 节点数值越界或非有限: ${JSON.stringify(nodeValues)}`);
 if (linkRows !== linkConfigCount) fail(`T07 链路条目数 ${linkRows} ≠ 配置 ${linkConfigCount}`);
 if (!linksOk) fail(`T07 链路条目缺少端点 / 状态 / 合法 flow: ${JSON.stringify(linkDetail)}`);
+if (!mapOk) fail(`T07 地图节点或反馈文案缺失: nodes=${mapNodeCount} feedback=${JSON.stringify(mapFeedback)}`);
 
 // T08 谱系面板（分裂前）：初代单分支
 await page.locator('#lineage').scrollIntoViewIfNeeded();
@@ -341,7 +346,8 @@ if (!narrowOk) fail(`T14 窄屏横向溢出: scrollWidth=${narrowMetrics.scrollW
 if (nBucket.errors.length > 0) fail(`T14 窄屏错误: ${JSON.stringify(nBucket.errors)}`);
 await narrow.close();
 
-// ---------- T15 WebGL 降级 ----------
+// ---------- T15 无 WebGL 环境下的地图降级 ----------
+// 地图场景为纯 SVG / DOM，不依赖 WebGL；本用例在禁用 WebGL 的环境下确认地图与状态面板照常渲染。
 const fallback = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const fPage = await fallback.newPage();
 const fBucket = { errors: [], failed: [] };
@@ -354,15 +360,18 @@ await fPage.addInitScript(() => {
   };
 });
 await fPage.goto(BASE, { waitUntil: 'networkidle' });
-await fPage.waitForSelector('.scene-fallback');
+await fPage.waitForSelector('#scene svg');
 await fPage.click('#start-btn');
 await fPage.waitForSelector('.decision-card');
 await fPage.waitForTimeout(400);
+const mapSvg = await fPage.locator('#scene svg').count();
+const fallbackMapNodes = await fPage.locator('.map-node').count();
 const fallbackNote = await fPage.locator('.scene-fallback').count();
 const fallbackMetrics = await fPage.locator('#dashboard .metric').count();
 await fPage.screenshot({ path: `${OUT}/test-15-webgl-fallback.png` });
-log(`T15 webgl-fallback: fallbackNote=${fallbackNote} dashboardMetrics=${fallbackMetrics} errors=${fBucket.errors.length}`);
-if (fallbackNote < 1) fail('T15 WebGL 降级提示未出现');
+log(`T15 webgl-fallback: mapSvg=${mapSvg} mapNodes=${fallbackMapNodes} fallbackNote=${fallbackNote} dashboardMetrics=${fallbackMetrics} errors=${fBucket.errors.length}`);
+if (mapSvg < 1) fail('T15 无 WebGL 环境下地图 SVG 未渲染');
+if (fallbackMapNodes !== 6) fail(`T15 降级路径地图节点数 ${fallbackMapNodes} ≠ 6`);
 if (fallbackMetrics < 5) fail(`T15 降级后仪表盘指标渲染不全: ${fallbackMetrics}`);
 if (fBucket.errors.length > 0) fail(`T15 降级路径错误: ${JSON.stringify(fBucket.errors)}`);
 await fallback.close();

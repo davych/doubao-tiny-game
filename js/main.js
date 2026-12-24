@@ -1,6 +1,6 @@
 // 应用入口：加载配置 → 组装引擎 / 场景 / 界面 → 驱动回合流程。
 import { CivEngine } from './sim/engine.js';
-import { ThreeWorld } from './scene/world.js';
+import { WorldMap } from './map/world-map.js';
 import { Interface } from './ui/interface.js';
 
 const HISTORY_KEY = 'civ-sandbox-runs-v1';
@@ -69,7 +69,7 @@ async function boot() {
 
   const engine = new CivEngine(config);
   window.civEngine = engine; // 暴露给审查脚本做确定性状态检查与截图；不参与对局流程
-  const world = new ThreeWorld(document.getElementById('scene'));
+  const world = new WorldMap(document.getElementById('scene'));
   const ui = new Interface(refs, axes, {
     onStart: startRun,
     onDecision: handleDecision,

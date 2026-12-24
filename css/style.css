@@ -171,7 +171,55 @@ body {
 }
 
 #scene { position: absolute; inset: 0; }
-#scene canvas { display: block; }
+.world-map { width: 100%; height: 100%; display: block; }
+
+/* ---------- 世界地图 ---------- */
+.map-ocean { fill: #10151f; }
+.grid-line { stroke: rgba(148, 184, 214, 0.12); stroke-width: 1; }
+.land-blob { fill: #22303f; opacity: 0.85; }
+
+.map-link { fill: none; stroke-linecap: round; }
+
+.map-node { cursor: pointer; outline: none; }
+.map-node:focus-visible .node-ring { stroke: #fff; stroke-width: 2.5; }
+.node-ring { fill: none; stroke-width: 2; }
+.node-core { stroke: rgba(255, 255, 255, 0.25); stroke-width: 1; }
+.node-share { fill: #6db7f5; stroke: rgba(255, 255, 255, 0.3); stroke-width: 1; }
+.node-label {
+  font-size: 12px; fill: var(--text); text-anchor: middle;
+  paint-order: stroke; stroke: rgba(8, 12, 18, 0.8); stroke-width: 3;
+}
+.node-feedback { font-size: 9.5px; fill: var(--text-dim); text-anchor: middle; }
+.map-node.selected .node-ring { stroke-width: 3; }
+
+.map-detail {
+  position: absolute; top: 14px; left: 14px; z-index: 3; width: 264px;
+  background: var(--panel); border: 1px solid var(--panel-border); border-radius: var(--radius-sm);
+  padding: 12px 14px; box-shadow: var(--shadow-panel); backdrop-filter: blur(8px);
+}
+.detail-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.detail-title { font-size: 13.5px; font-weight: 600; }
+.detail-tone { font-size: 11.5px; }
+.detail-fields { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.detail-field { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
+.detail-label { width: 34px; color: var(--text-dim); flex-shrink: 0; }
+.detail-field .bar { flex: 1; }
+.detail-value { width: 26px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.detail-feedback { font-size: 11.5px; line-height: 1.6; color: var(--text); }
+
+.map-legend {
+  position: absolute; right: 16px; bottom: 14px; z-index: 2;
+  display: flex; flex-wrap: wrap; gap: 8px 10px; justify-content: flex-end;
+  font-size: 10.5px; color: var(--text-dim);
+  background: rgba(12, 17, 24, 0.62); border: 1px solid var(--panel-border);
+  padding: 7px 12px; border-radius: 10px; backdrop-filter: blur(4px);
+  max-width: 62%;
+}
+.legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.legend-swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.legend-swatch.core { background: #5ec8c9; }
+.legend-swatch.ring { background: transparent; border: 2px solid #8fa3c7; }
+.legend-swatch.link { background: #5a6472; border-radius: 2px; height: 2px; }
 
 .scene-fallback {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -186,6 +234,7 @@ body {
   border: 1px solid var(--panel-border);
   padding: 7px 12px; border-radius: 10px; pointer-events: none;
   backdrop-filter: blur(4px);
+  max-width: 36%;
 }
 
 /* ---------- 通用面板 ---------- */
