@@ -7,7 +7,8 @@
       "tag": "trade",
       "baseWeight": 5,
       "reach": 5,
-      "effects": { "prosperity": 5, "cohesion": 2 }
+      "effects": { "prosperity": 5, "cohesion": 2 },
+      "traitEffects": { "spread": 2 }
     },
     {
       "id": "r_bazaar_talk",
@@ -61,7 +62,8 @@
       "tag": "security",
       "baseWeight": 4,
       "reach": -4,
-      "effects": { "resilience": 5, "tension": 4 }
+      "effects": { "resilience": 5, "tension": 4 },
+      "nodeEffects": { "n4": { "resistance": 3 } }
     },
     {
       "id": "r_drill",
@@ -79,7 +81,8 @@
       "tag": "scholarship",
       "baseWeight": 3,
       "reach": 0,
-      "effects": { "resilience": 4, "prosperity": 3 }
+      "effects": { "resilience": 4, "prosperity": 3 },
+      "traitEffects": { "adaptability": 2 }
     },
     {
       "id": "r_workshop",
@@ -97,7 +100,8 @@
       "tag": "conflict",
       "baseWeight": 3.5,
       "reach": -2,
-      "effects": { "tension": 8, "cohesion": -6 }
+      "effects": { "tension": 8, "cohesion": -6 },
+      "traitEffects": { "severity": 3, "spread": -1 }
     },
     {
       "id": "r_raiders",
@@ -124,7 +128,8 @@
       "tag": "crisis",
       "baseWeight": 3.5,
       "reach": -2,
-      "effects": { "prosperity": -7, "resilience": 3, "tension": 5, "stability": -3, "cohesion": -2 }
+      "effects": { "prosperity": -7, "resilience": 3, "tension": 5, "stability": -3, "cohesion": -2 },
+      "nodeEffects": { "n4": { "openness": -2 } }
     }
   ]
 }

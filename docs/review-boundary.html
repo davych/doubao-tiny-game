@@ -32,22 +32,22 @@
     import { CivEngine } from '../js/sim/engine.js';
 
     const load = async (name) => (await fetch(`../data/${name}.json`)).json();
-    const [axes, decisions, rules, endings, mutations] = await Promise.all(
-      ['axes', 'decisions', 'rules', 'endings', 'mutations'].map(load),
+    const [axes, decisions, rules, endings, events] = await Promise.all(
+      ['axes', 'decisions', 'rules', 'endings', 'events'].map(load),
     );
-    const engine = new CivEngine({ axes, decisions, rules, endings, mutations }, 42);
+    const engine = new CivEngine({ axes, decisions, rules, endings, events }, 42);
     const axisIds = axes.axes.map((axis) => axis.id);
     const rows = [];
 
-    engine.state = Object.fromEntries(axisIds.map((id) => [id, 0]));
-    engine.applyEffects(Object.fromEntries(axisIds.map((id) => [id, 1000])));
     for (const id of axisIds) {
+      engine.state[id] = 0;
+      engine.applyEffects(Object.fromEntries(axisIds.map((x) => [x, 1000])));
       rows.push({ item: `${axes.axes.find((a) => a.id === id).label} 正向越界`, before: 0, delta: '+1000', actual: engine.state[id], expected: 100 });
     }
 
-    engine.state = Object.fromEntries(axisIds.map((id) => [id, 100]));
-    engine.applyEffects(Object.fromEntries(axisIds.map((id) => [id, -1000])));
     for (const id of axisIds) {
+      engine.state[id] = 100;
+      engine.applyEffects(Object.fromEntries(axisIds.map((x) => [x, -1000])));
       rows.push({ item: `${axes.axes.find((a) => a.id === id).label} 负向越界`, before: 100, delta: '-1000', actual: engine.state[id], expected: 0 });
     }
 
@@ -58,6 +58,28 @@
     engine.state.reach = 100;
     engine.applyReach(-1000);
     rows.push({ item: '扩散度负向越界', before: 100, delta: '-1000', actual: Math.round(engine.state.reach), expected: 0 });
+
+    // 特质极端值钳制
+    for (const trait of axes.traits) {
+      engine.state.traits[trait.id] = 0;
+      engine.applyTraits({ [trait.id]: 1000 });
+      rows.push({ item: `${trait.label} 正向越界`, before: 0, delta: '+1000', actual: engine.state.traits[trait.id], expected: 100 });
+      engine.state.traits[trait.id] = 100;
+      engine.applyTraits({ [trait.id]: -1000 });
+      rows.push({ item: `${trait.label} 负向越界`, before: 100, delta: '-1000', actual: engine.state.traits[trait.id], expected: 0 });
+    }
+
+    // 节点字段极端值钳制
+    for (const node of engine.state.nodes) {
+      for (const field of ['penetration', 'openness', 'resistance']) {
+        node[field] = 0;
+        engine.applyNodeEffects({ [node.id]: { [field]: 1000 } });
+        rows.push({ item: `${node.label}·${field} 正向越界`, before: 0, delta: '+1000', actual: node[field], expected: 100 });
+        node[field] = 100;
+        engine.applyNodeEffects({ [node.id]: { [field]: -1000 } });
+        rows.push({ item: `${node.label}·${field} 负向越界`, before: 100, delta: '-1000', actual: node[field], expected: 0 });
+      }
+    }
 
     const tbody = document.getElementById('boundary-rows');
     tbody.innerHTML = rows.map((row) => {

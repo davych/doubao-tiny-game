@@ -26,7 +26,7 @@
     <main id="layout">
       <section id="scene-wrap">
         <div id="scene" aria-label="三维沙盘场景"></div>
-        <div id="scene-hint">拖拽可环绕视角 · 场景随五轴状态实时变化</div>
+        <div id="scene-hint">拖拽可环绕视角 · 场景随五轴与特质状态实时变化</div>
       </section>
 
       <aside id="sidebar">
@@ -40,6 +40,21 @@
           <div id="dashboard"></div>
         </section>
 
+        <section class="panel" id="traits-panel">
+          <h2 class="panel-title">抽象特质</h2>
+          <div id="traits"></div>
+        </section>
+
+        <section class="panel" id="nodes-panel">
+          <h2 class="panel-title">群落网络</h2>
+          <div id="nodes"></div>
+        </section>
+
+        <section class="panel" id="lineage-panel">
+          <h2 class="panel-title">谱系</h2>
+          <div id="lineage"></div>
+        </section>
+
         <section class="panel" id="log-panel">
           <h2 class="panel-title">结算记录</h2>
           <div id="log" class="log"></div>
@@ -51,13 +66,13 @@
       <div class="overlay-card">
         <h2>文明走向沙盘</h2>
         <p class="lead">
-          每回合选择一张决策卡，调整规则触发的权重；规则卡按概率随机结算，
-          推动繁荣、凝聚、稳定、韧性、紧张五条状态轴走向不同结局。
+          每回合选择一张决策卡，调整规则与事件的触发权重；规则卡按概率随机结算，
+          推动五条状态轴、四项抽象特质与群落网络走向不同结局。
           可反复重开，并在历史记录中对比不同路径。
         </p>
         <ul class="rules-list">
-          <li>决策影响本轮规则的触发倾向，规则结算结果由权重随机产生。</li>
-          <li>状态轴取值 0–100，跨过低 / 中 / 高区间会改变场景外观与氛围。</li>
+          <li>决策影响本轮规则与事件的触发倾向，规则结算结果由权重随机产生。</li>
+          <li>状态轴与特质取值 0–100，跨过低 / 中 / 高区间会改变场景外观与氛围。</li>
           <li>冲突只是高成本的破坏性分支，不构成胜利条件；结局为多种定性走向之一。</li>
         </ul>
         <button id="start-btn" class="btn primary">开始一局</button>
@@ -71,6 +86,7 @@
         <h2 id="ending-title">–</h2>
         <p id="ending-flavor" class="lead"></p>
         <div id="ending-stats" class="ending-stats"></div>
+        <div id="ending-meta" class="ending-meta"></div>
         <div id="ending-history" class="history-block"></div>
         <div class="btn-row">
           <button id="restart-btn" class="btn primary">再来一局</button>

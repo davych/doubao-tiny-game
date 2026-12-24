@@ -2,7 +2,7 @@
   "bounds": { "min": 0, "max": 100, "start": 50 },
   "turns": 8,
   "rulesPerTurn": 2,
-  "mutationChance": 0.35,
+  "eventChance": 0.9,
   "reach": {
     "start": 30,
     "min": 0,
@@ -41,5 +41,80 @@
       "desc": "内部摩擦、分歧压力与对立情绪",
       "color": "#ef6f6f"
     }
-  ]
+  ],
+  "traits": [
+    {
+      "id": "spread",
+      "label": "传播性",
+      "desc": "观念与做法在群落之间扩散的倾向",
+      "color": "#f5a851",
+      "start": 30,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "id": "concealment",
+      "label": "隐蔽性",
+      "desc": "保持低调、不易被外部察觉的程度",
+      "color": "#8fa3c7",
+      "start": 30,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "id": "severity",
+      "label": "烈度",
+      "desc": "冲突与扰动对既有结构造成的冲击强度",
+      "color": "#ef6f6f",
+      "start": 30,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "id": "adaptability",
+      "label": "适应性",
+      "desc": "面对变化时调整策略与组织结构的能力",
+      "color": "#6dd3a8",
+      "start": 30,
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "群落甲",
+      "start": { "penetration": 22, "openness": 52, "resistance": 38 }
+    },
+    {
+      "id": "n2",
+      "label": "群落乙",
+      "start": { "penetration": 18, "openness": 46, "resistance": 44 }
+    },
+    {
+      "id": "n3",
+      "label": "群落丙",
+      "start": { "penetration": 25, "openness": 58, "resistance": 32 }
+    },
+    {
+      "id": "n4",
+      "label": "群落丁",
+      "start": { "penetration": 15, "openness": 40, "resistance": 50 }
+    },
+    {
+      "id": "n5",
+      "label": "群落戊",
+      "start": { "penetration": 20, "openness": 50, "resistance": 40 }
+    },
+    {
+      "id": "n6",
+      "label": "群落己",
+      "start": { "penetration": 17, "openness": 44, "resistance": 46 }
+    }
+  ],
+  "strain": {
+    "splitAdaptability": 70,
+    "maxStrains": 2,
+    "inheritModifiers": { "adaptability": -8, "spread": 5 }
+  }
 }

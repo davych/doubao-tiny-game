@@ -1,7 +1,34 @@
-{
-  e_common: 261,
-  e_balanced: 130,
-  e_peak: 2,
-  e_standoff: 6,
-  e_steadfast: 1
+结局分布: {
+  "e_common": 235,
+  "e_balanced": 146,
+  "e_standoff": 15,
+  "e_peak": 2,
+  "e_steadfast": 2
+}
+轨迹标记分布: {
+  "resilientPersist": 397,
+  "spreadDominant": 121,
+  "peak": 2
+}
+事件触发次数: {
+  "ev_counter_guard": 245,
+  "ev_counter_watch": 245,
+  "ev_counter_hold": 161,
+  "ev_spread_momentum": 150,
+  "ev_env_harvest": 179,
+  "ev_spread_routes": 133,
+  "ev_counter_negotiate": 44,
+  "ev_opp_reform": 14,
+  "ev_spread_network": 149,
+  "ev_env_season": 171,
+  "ev_opp_exchange": 204,
+  "ev_env_scarcity": 162,
+  "ev_opp_learning": 200,
+  "ev_mut_shift": 138,
+  "ev_spread_word": 157,
+  "ev_mut_hybrid": 146,
+  "ev_opp_alliance": 114,
+  "ev_mut_turn": 143,
+  "ev_mut_diverge": 41,
+  "ev_env_outer": 70
 }

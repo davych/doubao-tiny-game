@@ -5,62 +5,87 @@ const root = '/home/user/Doubao/chats/38457624818583298/civ-sandbox';
 const load = (n) => JSON.parse(readFileSync(join(root, 'data', `${n}.json`), 'utf8'));
 const config = {
   axes: load('axes'), decisions: load('decisions'), rules: load('rules'),
-  endings: load('endings'), mutations: load('mutations'),
+  endings: load('endings'), events: load('events'),
 };
 const { CivEngine } = await import(join(root, 'js/sim/engine.js'));
 
 const results = [];
 const report = (id, title, status, detail) => results.push({ id, title, status, detail });
 
-// A. 钳制极端值
+// B1. 钳制极端值（五轴 / reach / 特质 / 节点字段）
 {
   const e = new CivEngine(config, 1);
-  for (const axis of Object.keys(e.state)) { if (axis !== 'reach') e.state[axis] = -999; }
-  // 对每个轴写入 0 增量，强制走一次钳制路径（正常对局所有变动均经 applyEffects）
+  for (const axis of Object.keys(e.state)) {
+    if (axis !== 'reach' && axis !== 'traits' && axis !== 'nodes') e.state[axis] = -999;
+  }
+  for (const tid of Object.keys(e.state.traits)) e.state.traits[tid] = -999;
+  for (const node of e.state.nodes) {
+    node.penetration = -999; node.openness = -999; node.resistance = -999;
+  }
   const zeroDelta = {};
-  for (const axis of Object.keys(e.state)) { if (axis !== 'reach') zeroDelta[axis] = 0; }
+  for (const axis of Object.keys(e.state)) {
+    if (axis !== 'reach' && axis !== 'traits' && axis !== 'nodes') zeroDelta[axis] = 0;
+  }
   e.applyEffects(zeroDelta);
   e.applyEffects({ prosperity: 50, tension: 50 });
+  const allTraits = Object.fromEntries(Object.keys(e.state.traits).map((tid) => [tid, 0]));
+  e.applyTraits(allTraits);
+  e.applyTraits(Object.fromEntries(Object.keys(e.state.traits).map((tid) => [tid, 50])));
+  const allNodeEffects = {};
+  for (const node of e.state.nodes) {
+    allNodeEffects[node.id] = { penetration: 0, openness: 0, resistance: 0 };
+  }
+  e.applyNodeEffects(allNodeEffects);
+  for (const node of e.state.nodes) {
+    allNodeEffects[node.id] = { penetration: 50, openness: 50, resistance: 50 };
+  }
+  e.applyNodeEffects(allNodeEffects);
   e.applyReach(-999);
-  const axesOk = Object.entries(e.state).filter(([k]) => k !== 'reach')
+
+  const axesOk = Object.entries(e.state)
+    .filter(([k]) => !['reach', 'traits', 'nodes'].includes(k))
     .every(([, v]) => v >= 0 && v <= 100 && Number.isFinite(v));
   const reachOk = e.state.reach >= 0 && e.state.reach <= 100;
-  report('B1', '状态轴与扩散度极端值钳制', axesOk && reachOk ? 'PASS' : 'FAIL',
-    `axesOk=${axesOk} reachOk=${reachOk} reach=${e.state.reach}`);
+  const traitsOk = Object.values(e.state.traits).every((v) => v >= 0 && v <= 100 && Number.isFinite(v));
+  const nodesOk = e.state.nodes.every((n) =>
+    ['penetration', 'openness', 'resistance'].every((f) => n[f] >= 0 && n[f] <= 100 && Number.isFinite(n[f])),
+  );
+  report('B1', '状态轴 / 扩散度 / 特质 / 节点极端值钳制', axesOk && reachOk && traitsOk && nodesOk ? 'PASS' : 'FAIL',
+    `axesOk=${axesOk} reachOk=${reachOk} traitsOk=${traitsOk} nodesOk=${nodesOk}`);
 }
 
-// B. 同 seed 复现
+// B2. 同 seed 复现（含谱系、历史、事件链）
 {
   const a = new CivEngine(config, 777); const b = new CivEngine(config, 777);
   const play = (eng) => { while (!eng.isOver()) { const h = eng.availableDecisions(); eng.applyDecision(h[Math.floor(eng.rng() * h.length)].id); eng.settle(); if (!eng.isOver()) eng.advanceTurn(); } };
   play(a); play(b);
   const same = JSON.stringify(a.snapshot()) === JSON.stringify(b.snapshot());
-  report('B2', '同 seed 快照（含衍变事件）可复现', same ? 'PASS' : 'FAIL', same ? '两轮快照完全一致' : '快照不一致');
+  report('B2', '同 seed 快照（含 lineage / history / events）可复现', same ? 'PASS' : 'FAIL', same ? '两轮快照完全一致' : '快照不一致');
 }
 
-// C. 空衍变事件池
+// B3. 空事件池不崩溃、不产生事件
 {
-  const cfg = { ...config, mutations: { mutations: [] } };
+  const cfg = { ...config, events: { events: [] } };
   const e = new CivEngine(cfg, 9);
   let crashed = false;
   try { while (!e.isOver()) { const h = e.availableDecisions(); e.applyDecision(h[Math.floor(e.rng() * h.length)].id); e.settle(); if (!e.isOver()) e.advanceTurn(); } } catch (err) { crashed = true; }
-  const muts = e.snapshot().log.filter((x) => x.type === 'mutation');
-  report('B3', '空衍变事件池不崩溃、不产生事件', !crashed && muts.length === 0 ? 'PASS' : 'FAIL',
-    `crashed=${crashed} mutationCount=${muts.length}`);
+  const evs = e.snapshot().log.filter((x) => x.type === 'event');
+  report('B3', '空事件池不崩溃、不产生事件', !crashed && evs.length === 0 ? 'PASS' : 'FAIL',
+    `crashed=${crashed} eventCount=${evs.length}`);
 }
 
-// D. 零权重事件（校验脚本已拦截 weight<=0；探测引擎内部行为）
+// B4. 零权重事件池返回 null（引擎内部边界）
 {
-  const cfg = { ...config, axes: { ...config.axes }, mutations: { mutations: [{ id: 'm_zero', title: '零权', tag: 'trade', weight: 0, effects: { prosperity: 3, tension: -2 } }] } };
+  const cfg = { ...config, events: { events: [{ id: 'ev_zero', title: '零权', flavor: 'x', category: 'spread', tag: 'trade', weight: 0, effects: { prosperity: 3, tension: -2 } }] } };
   const e = new CivEngine(cfg, 3);
-  e.axesCfg.mutationChance = 1;
-  let picked = null;
-  try { picked = e._rollMutation(); } catch (err) { picked = { error: String(err) }; }
-  report('B4', '零权重事件抽取（引擎内部边界）', picked && !picked.error ? 'WARN' : 'FAIL',
-    picked?.error ? `抛错: ${picked.error}` : '权重 0 仍被选中（校验层已禁止 weight≤0，引擎未二次防护）');
+  e.axesCfg.eventChance = 1;
+  let picked = null; let errMsg = '';
+  try { picked = e._rollEvent(); } catch (err) { errMsg = String(err); }
+  report('B4', '零权重事件池返回 null', picked === null && !errMsg ? 'PASS' : 'FAIL',
+    errMsg ? `抛错: ${errMsg}` : `picked=${picked?.id ?? null}`);
 }
 
-// E. 决策用尽
+// B5. 决策用尽 / 未知决策显式抛错
 {
   const e = new CivEngine(config, 5);
   for (const d of e.availableDecisions()) e.applyDecision(d.id);
@@ -71,7 +96,7 @@ const report = (id, title, status, detail) => results.push({ id, title, status, 
     `剩余手牌=${e.availableDecisions().length}；对未知/已用尽决策显式抛错=${throws}（${errMsg || '未抛错'}，非静默损坏）`);
 }
 
-// F. 结局条件重叠与命中顺序
+// B6. 结局条件重叠与命中顺序
 {
   const overlap = [];
   for (const ending of config.endings.endings) {
@@ -92,7 +117,7 @@ const report = (id, title, status, detail) => results.push({ id, title, status, 
     overlap.length ? `存在重叠，按数组顺序先登记者胜出：${JSON.stringify(overlap)}` : '各结局条件互不重叠');
 }
 
-// G. 大样本对局稳定性
+// B7. 大样本对局稳定性（无崩溃 / 无 NaN / 回合不越界）
 {
   let bad = 0; const tally = {};
   for (let seed = 1; seed <= 400; seed++) {
@@ -100,12 +125,67 @@ const report = (id, title, status, detail) => results.push({ id, title, status, 
     while (!e.isOver()) { const h = e.availableDecisions(); e.applyDecision(h[Math.floor(e.rng() * h.length)].id); e.settle(); if (!e.isOver()) e.advanceTurn(); }
     const ending = e.evaluateEnding() ?? e.fallbackEnding();
     const snap = e.snapshot();
-    const finite = Object.values(snap.state).every((v) => Number.isFinite(v));
+    const state = snap.state;
+    const finite = Object.entries(state)
+      .filter(([k]) => !['reach', 'traits', 'nodes'].includes(k))
+      .every(([, v]) => Number.isFinite(v)) &&
+      Object.values(state.traits ?? {}).every((v) => Number.isFinite(v)) &&
+      (state.nodes ?? []).every((n) => Object.values(n).filter((v) => typeof v === 'number').every((v) => Number.isFinite(v)));
     tally[ending.id] = (tally[ending.id] ?? 0) + 1;
     if (!ending || !finite || snap.turn > e.totalTurns + 1) bad++;
   }
   report('B7', '400 局对局无崩溃 / 无 NaN / 回合不越界', bad === 0 ? 'PASS' : 'FAIL',
     `bad=${bad} tally=${JSON.stringify(tally)}`);
+}
+
+// B8. 分裂不超过 maxStrains
+{
+  const maxStrains = config.axes.strain.maxStrains ?? 2;
+  let over = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const e = new CivEngine(config, seed);
+    while (!e.isOver()) {
+      const h = e.availableDecisions();
+      e.applyDecision(h[Math.floor(e.rng() * h.length)].id);
+      e.state.traits.adaptability = Math.max(e.state.traits.adaptability, 80);
+      e.lineage.strains[e.lineage.current].traits.adaptability = 80;
+      e.settle();
+      if (!e.isOver()) e.advanceTurn();
+    }
+    if (e.lineage.strains.length > maxStrains) over++;
+  }
+  report('B8', '谱系分裂不超过 maxStrains', over === 0 ? 'PASS' : 'FAIL', `over=${over} maxStrains=${maxStrains}`);
+}
+
+// B9. 条件门控事件不被抽取
+{
+  const blocked = {
+    id: 'ev_blocked', title: '阻断', flavor: 'x', category: 'spread', tag: 'trade', weight: 3,
+    effects: { prosperity: 3, tension: -2 }, conditions: { minTurn: 99 },
+  };
+  const gated = { ...config, events: { events: [blocked, ...config.events.events] } };
+  let blockedSeen = false;
+  for (let seed = 1; seed <= 50; seed++) {
+    const e = new CivEngine(gated, seed);
+    while (!e.isOver()) { const h = e.availableDecisions(); e.applyDecision(h[Math.floor(e.rng() * h.length)].id); e.settle(); if (!e.isOver()) e.advanceTurn(); }
+    if (e.snapshot().log.some((x) => x.id === 'ev_blocked')) blockedSeen = true;
+  }
+  report('B9', '条件不满足的事件不进入抽取池', !blockedSeen ? 'PASS' : 'FAIL', `blockedSeen=${blockedSeen}`);
+}
+
+// B10. history 长度与回合结算次数一致
+{
+  const e = new CivEngine(config, 11);
+  let settles = 0;
+  while (!e.isOver()) {
+    const h = e.availableDecisions();
+    e.applyDecision(h[Math.floor(e.rng() * h.length)].id);
+    e.settle(); settles++;
+    if (!e.isOver()) e.advanceTurn();
+  }
+  const histLen = e.snapshot().history.length;
+  report('B10', 'history 长度与回合结算次数一致', histLen === settles ? 'PASS' : 'FAIL',
+    `history=${histLen} settles=${settles}`);
 }
 
 for (const r of results) console.log(`${r.status}\t${r.id}\t${r.title}\t${r.detail}`);

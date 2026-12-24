@@ -1,0 +1,325 @@
+{
+  "events": [
+    {
+      "id": "ev_spread_routes",
+      "title": "往来路线拓宽",
+      "flavor": "几条旧有的交换路线被重新打通，人流与消息沿路线扩散，日常秩序也随之被推着改变。",
+      "category": "spread",
+      "tag": "trade",
+      "weight": 3,
+      "reach": 6,
+      "conditions": {
+        "minTurn": 1,
+        "maxTurn": 4,
+        "traits": { "spread": { "min": 25 } },
+        "tension": { "max": 60 }
+      },
+      "effects": { "prosperity": 6, "stability": -4 },
+      "traitEffects": { "spread": 4, "concealment": -2 },
+      "nodeEffects": { "n1": { "penetration": 6, "openness": 3 } }
+    },
+    {
+      "id": "ev_spread_word",
+      "title": "口碑流传",
+      "flavor": "做法与经验在聚会与闲谈之间传开，认同被慢慢聚拢，分歧的空间被相应压缩。",
+      "category": "spread",
+      "tag": "festival",
+      "weight": 3,
+      "reach": 5,
+      "conditions": {
+        "minTurn": 2,
+        "maxTurn": 6,
+        "traits": { "adaptability": { "min": 30 } }
+      },
+      "effects": { "cohesion": 5, "tension": -3 },
+      "traitEffects": { "spread": 3 },
+      "nodeEffects": { "n3": { "penetration": 4 } }
+    },
+    {
+      "id": "ev_spread_network",
+      "title": "联络网络成形",
+      "flavor": "零散的往来逐渐织成一张联络网络，信息传递更顺畅，局部的独立空间则有所收缩。",
+      "category": "spread",
+      "tag": "governance",
+      "weight": 2.5,
+      "reach": 4,
+      "conditions": {
+        "minTurn": 3,
+        "maxTurn": 8,
+        "traits": { "spread": { "min": 40 } }
+      },
+      "effects": { "prosperity": 4, "cohesion": -2 },
+      "traitEffects": { "spread": 5, "concealment": 1 },
+      "nodeEffects": { "n2": { "penetration": 3, "resistance": -2 } }
+    },
+    {
+      "id": "ev_spread_momentum",
+      "title": "扩散势头",
+      "flavor": "扩散节奏进入一段上行期，新的机会接连出现，既有结构承受的压力也同步累积。",
+      "category": "spread",
+      "tag": "risk",
+      "weight": 2.5,
+      "reach": 7,
+      "conditions": {
+        "minTurn": 4,
+        "maxTurn": 8,
+        "tension": { "min": 30 }
+      },
+      "effects": { "prosperity": 5, "resilience": -3 },
+      "traitEffects": { "spread": 4, "severity": 2 },
+      "nodeEffects": { "n5": { "penetration": 5 } }
+    },
+    {
+      "id": "ev_mut_shift",
+      "title": "取向迁移",
+      "flavor": "关注点与诉求发生偏移，旧有默契受到考验，应对变化的经验则在过程中积累下来。",
+      "category": "mutation",
+      "tag": "scholarship",
+      "weight": 3,
+      "reach": 0,
+      "conditions": {
+        "minTurn": 2,
+        "maxTurn": 7,
+        "traits": { "adaptability": { "min": 35 } }
+      },
+      "effects": { "resilience": 4, "cohesion": -3 },
+      "traitEffects": { "adaptability": 5, "spread": -2 },
+      "nodeEffects": { "n4": { "openness": 4 } }
+    },
+    {
+      "id": "ev_mut_diverge",
+      "title": "路径分化",
+      "flavor": "内部做法开始朝不同方向分化，讨论变得多元，既有秩序的一致性被逐步稀释。",
+      "category": "mutation",
+      "tag": "risk",
+      "weight": 2.5,
+      "reach": -2,
+      "conditions": {
+        "minTurn": 3,
+        "maxTurn": 8,
+        "traits": { "adaptability": { "min": 45 } }
+      },
+      "effects": { "tension": 5, "stability": -4 },
+      "traitEffects": { "adaptability": 4, "severity": 2 },
+      "nodeEffects": { "n6": { "resistance": 3 } }
+    },
+    {
+      "id": "ev_mut_hybrid",
+      "title": "做法融合",
+      "flavor": "不同来源的做法相互借鉴、混合出新的形式，协作更紧密，原有产出节奏则有所放缓。",
+      "category": "mutation",
+      "tag": "festival",
+      "weight": 3,
+      "reach": 3,
+      "conditions": { "minTurn": 2, "maxTurn": 6 },
+      "effects": { "cohesion": 4, "prosperity": -2 },
+      "traitEffects": { "adaptability": 3, "concealment": -1 },
+      "nodeEffects": { "n3": { "openness": 3, "penetration": 2 } }
+    },
+    {
+      "id": "ev_mut_turn",
+      "title": "策略转向",
+      "flavor": "在一段压力之后，群体调整了应对策略；恢复能力有所增强，当下的稳定感暂时回落。",
+      "category": "mutation",
+      "tag": "crisis",
+      "weight": 2.5,
+      "reach": -3,
+      "conditions": {
+        "minTurn": 4,
+        "maxTurn": 8,
+        "tension": { "min": 35 }
+      },
+      "effects": { "stability": -5, "resilience": 3 },
+      "traitEffects": { "adaptability": 4, "severity": 3 },
+      "nodeEffects": { "n1": { "resistance": 4 } }
+    },
+    {
+      "id": "ev_counter_watch",
+      "title": "外围巡守",
+      "flavor": "志愿巡守分担了外围风险，安全感提升；警戒状态也让部分往来意愿有所收敛。",
+      "category": "counter",
+      "tag": "security",
+      "weight": 3,
+      "reach": -4,
+      "conditions": {
+        "minTurn": 1,
+        "maxTurn": 5,
+        "tension": { "min": 20 }
+      },
+      "effects": { "resilience": 5, "tension": 4, "cohesion": -3 },
+      "traitEffects": { "concealment": 4, "severity": -2 },
+      "nodeEffects": { "n4": { "resistance": 5, "openness": -3 } }
+    },
+    {
+      "id": "ev_counter_guard",
+      "title": "秩序加固",
+      "flavor": "议事与值守流程被加固，日常运行更有章法；投入到扩张性事务上的精力相应减少。",
+      "category": "counter",
+      "tag": "governance",
+      "weight": 3,
+      "reach": -3,
+      "conditions": { "minTurn": 2, "maxTurn": 7 },
+      "effects": { "stability": 5, "prosperity": -3 },
+      "traitEffects": { "concealment": 3 },
+      "nodeEffects": { "n2": { "resistance": 4 } }
+    },
+    {
+      "id": "ev_counter_hold",
+      "title": "内部巩固",
+      "flavor": "群体转向内部巩固，对外往来减少；自我修复能力提升，扩散出去的做法随之放缓。",
+      "category": "counter",
+      "tag": "security",
+      "weight": 2.5,
+      "reach": -5,
+      "conditions": {
+        "minTurn": 3,
+        "maxTurn": 8,
+        "traits": { "concealment": { "min": 35 } }
+      },
+      "effects": { "resilience": 4, "cohesion": -2 },
+      "traitEffects": { "concealment": 5, "spread": -3 },
+      "nodeEffects": { "n6": { "resistance": 5 } }
+    },
+    {
+      "id": "ev_counter_negotiate",
+      "title": "协商缓冲",
+      "flavor": "分歧被摆到桌面上协商，对立情绪得到缓冲；开放对话也让部分戒备有所放松。",
+      "category": "counter",
+      "tag": "governance",
+      "weight": 3,
+      "reach": 1,
+      "conditions": {
+        "minTurn": 2,
+        "maxTurn": 6,
+        "tension": { "max": 55 }
+      },
+      "effects": { "cohesion": 4, "tension": -5 },
+      "traitEffects": { "concealment": 2, "adaptability": 2 },
+      "nodeEffects": { "n5": { "openness": 3 } }
+    },
+    {
+      "id": "ev_env_harvest",
+      "title": "时节丰足",
+      "flavor": "一段平稳的时节带来较好的产出，互助氛围随之转暖，累积的摩擦感有所回落。",
+      "category": "environment",
+      "tag": "trade",
+      "weight": 3,
+      "reach": 2,
+      "conditions": { "minTurn": 1, "maxTurn": 4 },
+      "effects": { "prosperity": 6, "cohesion": 2, "tension": -3 },
+      "traitEffects": { "severity": -2 },
+      "nodeEffects": { "n3": { "penetration": 3 } }
+    },
+    {
+      "id": "ev_env_scarcity",
+      "title": "储备趋紧",
+      "flavor": "产出不如预期，储备被消耗；众人在配合中磨出抗压习惯，紧张感则逐步抬升。",
+      "category": "environment",
+      "tag": "crisis",
+      "weight": 2.5,
+      "reach": -3,
+      "conditions": {
+        "minTurn": 3,
+        "maxTurn": 8,
+        "tension": { "min": 25 }
+      },
+      "effects": { "prosperity": -6, "resilience": 3, "tension": 4 },
+      "traitEffects": { "severity": 4 },
+      "nodeEffects": { "n4": { "resistance": 3, "openness": -2 } }
+    },
+    {
+      "id": "ev_env_season",
+      "title": "节奏交替",
+      "flavor": "日常节奏随时节交替起伏，协作与秩序保持温和推进，扩张性的投入暂时退居其次。",
+      "category": "environment",
+      "tag": "festival",
+      "weight": 3,
+      "reach": 1,
+      "conditions": { "minTurn": 2, "maxTurn": 7 },
+      "effects": { "cohesion": 3, "stability": 2, "prosperity": -2 },
+      "traitEffects": { "adaptability": 1 },
+      "nodeEffects": { "n1": { "openness": 2 } }
+    },
+    {
+      "id": "ev_env_outer",
+      "title": "外部扰动",
+      "flavor": "路途上的不确定因素带来惊扰，应对占用精力；秩序与认同受到短暂冲击，戒备有所加深。",
+      "category": "environment",
+      "tag": "risk",
+      "weight": 2.5,
+      "reach": -2,
+      "conditions": {
+        "minTurn": 4,
+        "maxTurn": 8,
+        "traits": { "severity": { "min": 35 } }
+      },
+      "effects": { "tension": 6, "stability": -4, "resilience": -2 },
+      "traitEffects": { "severity": 5, "concealment": 1 },
+      "nodeEffects": { "n6": { "penetration": -3, "resistance": 4 } }
+    },
+    {
+      "id": "ev_opp_exchange",
+      "title": "交换良机",
+      "flavor": "一段窗口带来交换与合作的机会，产出明显抬升；新往来也让既有秩序承受轻微压力。",
+      "category": "opportunity",
+      "tag": "trade",
+      "weight": 3,
+      "reach": 5,
+      "conditions": {
+        "minTurn": 1,
+        "maxTurn": 5,
+        "traits": { "adaptability": { "min": 30 } }
+      },
+      "effects": { "prosperity": 7, "stability": -2 },
+      "traitEffects": { "spread": 3, "adaptability": 2 },
+      "nodeEffects": { "n2": { "openness": 4, "penetration": 3 } }
+    },
+    {
+      "id": "ev_opp_learning",
+      "title": "经验积累",
+      "flavor": "技艺与教训被整理成可复用的底稿，长远积累更扎实；当下用于日常协作的投入有所减少。",
+      "category": "opportunity",
+      "tag": "scholarship",
+      "weight": 3,
+      "reach": 0,
+      "conditions": { "minTurn": 2, "maxTurn": 7 },
+      "effects": { "resilience": 5, "prosperity": 3, "cohesion": -2 },
+      "traitEffects": { "adaptability": 4 },
+      "nodeEffects": { "n5": { "openness": 3 } }
+    },
+    {
+      "id": "ev_opp_alliance",
+      "title": "互助联结",
+      "flavor": "相邻群落之间形成互助联结，认同被强化，彼此之间的戒备与摩擦随之降低。",
+      "category": "opportunity",
+      "tag": "festival",
+      "weight": 2.5,
+      "reach": 4,
+      "conditions": {
+        "minTurn": 3,
+        "maxTurn": 8,
+        "traits": { "adaptability": { "min": 40 } }
+      },
+      "effects": { "cohesion": 6, "tension": -4 },
+      "traitEffects": { "spread": 2, "concealment": -2 },
+      "nodeEffects": { "n3": { "penetration": 4, "openness": 2 } }
+    },
+    {
+      "id": "ev_opp_reform",
+      "title": "议事改良",
+      "flavor": "公共议事流程得到改良，运行更有章法；改革磨合期间，部分直接产出受到影响。",
+      "category": "opportunity",
+      "tag": "governance",
+      "weight": 2.5,
+      "reach": 2,
+      "conditions": {
+        "minTurn": 4,
+        "maxTurn": 8,
+        "tension": { "max": 50 }
+      },
+      "effects": { "stability": 5, "prosperity": -3 },
+      "traitEffects": { "adaptability": 3, "spread": 1 },
+      "nodeEffects": { "n1": { "openness": 3, "resistance": -2 } }
+    }
+  ]
+}

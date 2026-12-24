@@ -37,6 +37,9 @@ const refs = {
   seedBadge: document.getElementById('seed-badge'),
   decisionList: document.getElementById('decision-list'),
   dashboard: document.getElementById('dashboard'),
+  traits: document.getElementById('traits'),
+  nodes: document.getElementById('nodes'),
+  lineage: document.getElementById('lineage'),
   log: document.getElementById('log'),
   startOverlay: document.getElementById('start-overlay'),
   startBtn: document.getElementById('start-btn'),
@@ -45,23 +48,26 @@ const refs = {
   endingTitle: document.getElementById('ending-title'),
   endingFlavor: document.getElementById('ending-flavor'),
   endingStats: document.getElementById('ending-stats'),
+  endingMeta: document.getElementById('ending-meta'),
   endingHistory: document.getElementById('ending-history'),
   restartBtn: document.getElementById('restart-btn'),
   backBtn: document.getElementById('back-btn'),
 };
 
 async function boot() {
-  const [axes, decisions, rules, endings, mutations] = await Promise.all(
-    ['axes', 'decisions', 'rules', 'endings', 'mutations'].map(loadJson),
+  const [axes, decisions, rules, endings, events] = await Promise.all(
+    ['axes', 'decisions', 'rules', 'endings', 'events'].map(loadJson),
   );
-  const config = { axes, decisions, rules, endings, mutations };
+  const config = { axes, decisions, rules, endings, events };
 
   const engine = new CivEngine(config);
+  window.civEngine = engine; // 暴露给审查脚本做确定性状态检查与截图；不参与对局流程
   const world = new ThreeWorld(document.getElementById('scene'));
-  const ui = new Interface(refs, axes.axes, {
+  const ui = new Interface(refs, axes, {
     onStart: startRun,
     onDecision: handleDecision,
   });
+  window.civUi = ui; // 暴露给审查脚本刷新面板；不参与对局流程
 
   let running = false;
 
@@ -91,14 +97,14 @@ async function boot() {
     engine.applyDecision(decisionId);
     const decisionRecord = engine.log[engine.log.length - 1];
     ui.appendEntry(decisionRecord);
-    ui.updateDashboard(engine.state);
+    ui.updateDashboard(engine.state, engine.lineage);
     world.setState(engine.state);
     await delay(500);
 
     const records = engine.settle();
     for (const record of records) {
       ui.appendEntry(record);
-      ui.updateDashboard(engine.state);
+      ui.updateDashboard(engine.state, engine.lineage);
       world.setState(engine.state);
       await delay(550);
     }
@@ -126,7 +132,7 @@ async function boot() {
       turn: snapshot.turn,
       state: { ...snapshot.state },
     });
-    ui.showEnding(ending, engine.state, history);
+    ui.showEnding(ending, engine.state, history, engine.lineage, snapshot.markers);
   }
 
   ui.showStart(loadHistory());

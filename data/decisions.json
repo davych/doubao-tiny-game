@@ -6,7 +6,8 @@
       "flavor": "在中心空地开辟常设市集，交换物产与手艺，让往来的人重新熟悉彼此。",
       "effects": { "prosperity": 8, "cohesion": 4 },
       "reach": 6,
-      "bias": { "tags": { "trade": 3, "festival": 2 }, "rules": {} }
+      "traitEffects": { "spread": 3, "adaptability": 1 },
+      "bias": { "tags": { "trade": 3, "festival": 2 }, "rules": {}, "categories": { "spread": 2, "opportunity": 1 } }
     },
     {
       "id": "d_hall",
@@ -14,7 +15,8 @@
       "flavor": "合力建造一座集会厅堂，议事、休憩与节庆都有了共同的屋檐。",
       "effects": { "cohesion": 8, "stability": 4 },
       "reach": 2,
-      "bias": { "tags": { "construction": 3, "governance": 1 }, "rules": {} }
+      "traitEffects": { "concealment": 1, "adaptability": 1 },
+      "bias": { "tags": { "construction": 3, "governance": 1 }, "rules": {}, "categories": { "counter": 1 } }
     },
     {
       "id": "d_guard",
@@ -22,7 +24,8 @@
       "flavor": "组织志愿巡守与互助联防，分担外围风险，也让秩序感变得可触摸。",
       "effects": { "resilience": 7, "tension": 6 },
       "reach": -5,
-      "bias": { "tags": { "security": 3, "conflict": 1 }, "rules": {} }
+      "traitEffects": { "concealment": 3, "severity": 2 },
+      "bias": { "tags": { "security": 3, "conflict": 1 }, "rules": {}, "categories": { "counter": 2 } }
     },
     {
       "id": "d_scholar",
@@ -30,7 +33,8 @@
       "flavor": "整理技艺、口述经验与图谱，传授给愿意学习的人，为长远积累留下底稿。",
       "effects": { "prosperity": 4, "resilience": 6 },
       "reach": 0,
-      "bias": { "tags": { "scholarship": 3 }, "rules": {} }
+      "traitEffects": { "adaptability": 4, "concealment": 1 },
+      "bias": { "tags": { "scholarship": 3 }, "rules": {}, "categories": { "opportunity": 1, "mutation": 1 } }
     },
     {
       "id": "d_festival",
@@ -38,7 +42,8 @@
       "flavor": "安排轮流主持的节庆与游艺，用共同的仪式冲淡日常的隔阂。",
       "effects": { "cohesion": 7, "tension": -8 },
       "reach": 5,
-      "bias": { "tags": { "festival": 3, "trade": 1 }, "rules": {} }
+      "traitEffects": { "spread": 2, "adaptability": -1 },
+      "bias": { "tags": { "festival": 3, "trade": 1 }, "rules": {}, "categories": { "spread": 1, "opportunity": 1 } }
     },
     {
       "id": "d_ration",
@@ -46,7 +51,8 @@
       "flavor": "按实际需要调整物资分配与公共储备，优先保障基本需求，节奏趋于保守。",
       "effects": { "stability": 7, "prosperity": -5 },
       "reach": -4,
-      "bias": { "tags": { "governance": 3, "crisis": 1 }, "rules": {} }
+      "traitEffects": { "concealment": 2, "adaptability": -1 },
+      "bias": { "tags": { "governance": 3, "crisis": 1 }, "rules": {}, "categories": { "counter": 1, "environment": 1 } }
     },
     {
       "id": "d_caravan",
@@ -54,7 +60,8 @@
       "flavor": "组织队伍开辟更远的交换路线，收益可观，但路途与变数也随之而来。",
       "effects": { "prosperity": 11, "stability": -5 },
       "reach": 7,
-      "bias": { "tags": { "trade": 3, "risk": 2 }, "rules": {} }
+      "traitEffects": { "spread": 4, "severity": 1 },
+      "bias": { "tags": { "trade": 3, "risk": 2 }, "rules": {}, "categories": { "spread": 2, "opportunity": 1 } }
     },
     {
       "id": "d_council",
@@ -62,7 +69,8 @@
       "flavor": "调整公共议事的规则，让更多声音被记录与回应，流程需要时间磨合。",
       "effects": { "cohesion": 6, "resilience": 5, "stability": -3 },
       "reach": 1,
-      "bias": { "tags": { "governance": 3, "scholarship": 1 }, "rules": {} }
+      "traitEffects": { "adaptability": 2, "concealment": 1 },
+      "bias": { "tags": { "governance": 3, "scholarship": 1 }, "rules": {}, "categories": { "counter": 1, "mutation": 1 } }
     }
   ]
 }

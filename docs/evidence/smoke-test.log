@@ -1,44 +1,11 @@
-seed=1 ending=e_common turn=9 finite=true reach=56 state= {
-  prosperity: 91,
-  cohesion: 81,
-  stability: 55,
-  resilience: 99,
-  tension: 76,
-  reach: 55.92505271
-}
-seed=2 ending=e_balanced turn=9 finite=true reach=54 state= {
-  prosperity: 79,
-  cohesion: 80,
-  stability: 44,
-  resilience: 100,
-  tension: 90,
-  reach: 54.04974079
-}
-seed=3 ending=e_common turn=9 finite=true reach=51 state= {
-  prosperity: 99,
-  cohesion: 82,
-  stability: 65,
-  resilience: 100,
-  tension: 91,
-  reach: 51.418857380000006
-}
-seed=4 ending=e_common turn=9 finite=true reach=55 state= {
-  prosperity: 100,
-  cohesion: 75,
-  stability: 62,
-  resilience: 87,
-  tension: 76,
-  reach: 54.83668136
-}
-seed=5 ending=e_standoff turn=9 finite=true reach=51 state= {
-  prosperity: 88,
-  cohesion: 78,
-  stability: 37,
-  resilience: 86,
-  tension: 89,
-  reach: 51.43902487
-}
-同 seed 复现断言通过
-衍变事件触发断言通过
+seed=1 ending=e_common turn=9 finite=true reach=50 strains=1
+seed=2 ending=e_common turn=9 finite=true reach=67 strains=1
+seed=3 ending=e_balanced turn=9 finite=true reach=52 strains=1
+seed=4 ending=e_balanced turn=9 finite=true reach=49 strains=1
+seed=5 ending=e_balanced turn=9 finite=true reach=70 strains=1
+同 seed 复现断言通过（含 lineage / history / events）
+事件触发断言通过
+事件条件门控断言通过
+谱系分裂断言通过（菌株数=2，strain 记录存在，history 含 strainId）
 结局条件断言通过
 smoke test passed

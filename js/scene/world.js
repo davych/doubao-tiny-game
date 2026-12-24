@@ -57,7 +57,7 @@ export class ThreeWorld {
     this._initCity();
     this._initParticles();
 
-    this.target = { p: 0.5, c: 0.5, s: 0.5, r: 0.5, t: 0.5, re: 0.3, palette: 'neutral' };
+    this.target = { p: 0.5, c: 0.5, s: 0.5, r: 0.5, t: 0.5, re: 0.3, spread: 0.3, palette: 'neutral' };
     this.current = { ...this.target };
     this.paletteColor = new THREE.Color(PALETTES.neutral.bg);
     this.fogColor = new THREE.Color(PALETTES.neutral.fog);
@@ -246,21 +246,23 @@ export class ThreeWorld {
     this.motes = this._makePoints(120, '#a8e6a1', 0.07, 0);
   }
 
-  /** @param {object} state 引擎状态 {prosperity, cohesion, stability, resilience, tension, reach} */
+  /** @param {object} state 引擎状态；新增 traits / nodes 字段缺失时按默认值降级，不崩溃 */
   setState(state, palette) {
     if (this.fallback) return;
-    this.target.p = state.prosperity / 100;
-    this.target.c = state.cohesion / 100;
-    this.target.s = state.stability / 100;
-    this.target.r = state.resilience / 100;
-    this.target.t = state.tension / 100;
-    this.target.re = (state.reach ?? 30) / 100;
+    const s = state ?? {};
+    this.target.p = (s.prosperity ?? 50) / 100;
+    this.target.c = (s.cohesion ?? 50) / 100;
+    this.target.s = (s.stability ?? 50) / 100;
+    this.target.r = (s.resilience ?? 50) / 100;
+    this.target.t = (s.tension ?? 50) / 100;
+    this.target.re = (s.reach ?? 30) / 100;
+    this.target.spread = (s.traits?.spread ?? 30) / 100;
     if (palette && PALETTES[palette]) this.target.palette = palette;
   }
 
   _applyState(dt) {
     const k = 1 - Math.exp(-dt * 3.2);
-    for (const key of ['p', 'c', 's', 'r', 't', 're']) {
+    for (const key of ['p', 'c', 's', 'r', 't', 're', 'spread']) {
       this.current[key] += (this.target[key] - this.current[key]) * k;
     }
     const { p, c, s, r, t, re } = this.current;
@@ -325,7 +327,7 @@ export class ThreeWorld {
   }
 
   _updateParticles(dt) {
-    this.dust.rotation.y += dt * (0.05 + this.current.re * 0.08);
+    this.dust.rotation.y += dt * (0.05 + this.current.re * 0.08 + (this.current.spread ?? 0) * 0.06);
     this.motes.rotation.y -= dt * 0.04;
     if (this.embers.visible) {
       const pos = this.embers.geometry.attributes.position;

@@ -1,15 +1,30 @@
 // 界面层：DOM 渲染与交互事件；不包含模拟逻辑。
+const FIELD_LABELS = { penetration: '渗透', openness: '开放', resistance: '阻力' };
+const FIELD_COLORS = { penetration: '#f5a851', openness: '#6db7f5', resistance: '#b48cf2' };
+const CATEGORY_LABELS = {
+  spread: '传播',
+  mutation: '变异',
+  counter: '反制',
+  environment: '环境',
+  opportunity: '机会',
+};
+
 export class Interface {
   /**
    * @param {object} refs  DOM 元素集合
-   * @param {object} axisMeta axes.json 的 axes 数组
+   * @param {object} axesCfg axes.json 内容（axes / traits / nodes）
    * @param {object} callbacks { onStart(): void, onDecision(id: string): void }
    */
-  constructor(refs, axisMeta, callbacks) {
+  constructor(refs, axesCfg, callbacks) {
     this.refs = refs;
-    this.axisMeta = axisMeta;
+    this.axisMeta = axesCfg.axes ?? [];
+    this.traitMeta = axesCfg.traits ?? [];
+    this.nodeMeta = axesCfg.nodes ?? [];
     this.callbacks = callbacks;
-    this.axisById = Object.fromEntries(axisMeta.map((a) => [a.id, a]));
+
+    this.axisById = Object.fromEntries(this.axisMeta.map((a) => [a.id, a]));
+    this.traitById = Object.fromEntries(this.traitMeta.map((t) => [t.id, t]));
+    this.nodeById = Object.fromEntries(this.nodeMeta.map((n) => [n.id, n]));
     this.picked = false;
 
     refs.startBtn.addEventListener('click', () => this.callbacks.onStart());
@@ -29,13 +44,23 @@ export class Interface {
     this.picked = false;
     this.refs.decisionList.innerHTML = '';
     this.refs.log.innerHTML = '';
-    this.updateDashboard(this.freshState());
+    const fresh = this.freshState();
+    this.updateDashboard(fresh, { strains: [{ id: 'strain_1', label: '初代谱系', traits: fresh.traits }], current: 0 });
   }
 
   freshState() {
     const state = {};
     for (const axis of this.axisMeta) state[axis.id] = 50;
     state.reach = 30;
+    state.traits = {};
+    for (const trait of this.traitMeta) state.traits[trait.id] = trait.start ?? 30;
+    state.nodes = this.nodeMeta.map((n) => ({
+      id: n.id,
+      label: n.label,
+      penetration: n.start?.penetration ?? 20,
+      openness: n.start?.openness ?? 50,
+      resistance: n.start?.resistance ?? 40,
+    }));
     return state;
   }
 
@@ -54,6 +79,8 @@ export class Interface {
       flavor.className = 'flavor';
       flavor.textContent = decision.flavor;
       const chips = this._effectChips(decision.effects);
+      const traitChips = this._traitChips(decision.traitEffects);
+      chips.append(...traitChips);
       const reachChip = this._reachChip(decision.reach);
       if (reachChip) chips.appendChild(reachChip);
 
@@ -88,6 +115,33 @@ export class Interface {
     return wrap;
   }
 
+  _traitChips(traitEffects) {
+    const chips = [];
+    for (const [tid, delta] of Object.entries(traitEffects ?? {})) {
+      const meta = this.traitById[tid];
+      const chip = document.createElement('span');
+      chip.className = `chip trait ${delta > 0 ? 'pos' : 'neg'}`;
+      chip.style.color = meta?.color;
+      chip.textContent = `${meta ? meta.label : tid} ${delta > 0 ? '+' : ''}${delta}`;
+      chips.push(chip);
+    }
+    return chips;
+  }
+
+  _nodeChips(nodeEffects) {
+    const chips = [];
+    for (const [nodeId, fields] of Object.entries(nodeEffects ?? {})) {
+      const node = this.nodeById[nodeId];
+      for (const [field, delta] of Object.entries(fields ?? {})) {
+        const chip = document.createElement('span');
+        chip.className = `chip node ${delta > 0 ? 'pos' : 'neg'}`;
+        chip.textContent = `${node ? node.label : nodeId}·${FIELD_LABELS[field] ?? field} ${delta > 0 ? '+' : ''}${delta}`;
+        chips.push(chip);
+      }
+    }
+    return chips;
+  }
+
   _reachChip(reach) {
     if (reach === undefined || reach === 0) return null;
     const chip = document.createElement('span');
@@ -106,7 +160,10 @@ export class Interface {
     title.textContent = record.title;
     const tag = document.createElement('span');
     tag.className = 'chip tag';
-    tag.textContent = record.type === 'decision' ? '决策' : record.type === 'mutation' ? '衍变' : record.tag;
+    if (record.type === 'decision') tag.textContent = '决策';
+    else if (record.type === 'strain') tag.textContent = '谱系';
+    else if (record.type === 'event') tag.textContent = CATEGORY_LABELS[record.category] ?? record.category;
+    else tag.textContent = record.tag;
     head.append(title, tag);
 
     const flavor = document.createElement('p');
@@ -114,6 +171,8 @@ export class Interface {
     flavor.textContent = record.flavor;
 
     const chips = this._effectChips(record.effects);
+    chips.append(...this._traitChips(record.traitEffects));
+    chips.append(...this._nodeChips(record.nodeEffects));
     const reachChip = this._reachChip(record.reach);
     if (reachChip) chips.appendChild(reachChip);
     if (record.amplified) {
@@ -128,7 +187,7 @@ export class Interface {
     this.refs.log.scrollTop = this.refs.log.scrollHeight;
   }
 
-  updateDashboard(state) {
+  updateDashboard(state, lineage) {
     const dashboard = this.refs.dashboard;
     dashboard.innerHTML = '';
     for (const axis of this.axisMeta) {
@@ -180,6 +239,99 @@ export class Interface {
     reachBar.appendChild(reachFill);
     reachMetric.append(reachHead, reachBar);
     dashboard.appendChild(reachMetric);
+
+    this.renderTraits(state.traits);
+    this.renderNodes(state.nodes);
+    this.renderLineage(lineage);
+  }
+
+  renderTraits(traits) {
+    const container = this.refs.traits;
+    container.innerHTML = '';
+    for (const trait of this.traitMeta) {
+      const value = Math.round(traits?.[trait.id] ?? trait.start ?? 30);
+      const row = document.createElement('div');
+      row.className = 'trait-row';
+      const head = document.createElement('div');
+      head.className = 'metric-head';
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = trait.label;
+      const val = document.createElement('span');
+      val.className = 'value';
+      val.textContent = `${value}`;
+      head.append(label, val);
+      const bar = document.createElement('div');
+      bar.className = 'bar mini';
+      const fill = document.createElement('div');
+      fill.className = 'bar-fill';
+      fill.style.width = `${value}%`;
+      fill.style.backgroundColor = trait.color;
+      bar.appendChild(fill);
+      row.append(head, bar);
+      container.appendChild(row);
+    }
+  }
+
+  renderNodes(nodes) {
+    const container = this.refs.nodes;
+    container.innerHTML = '';
+    const list = nodes ?? [];
+    for (const node of list) {
+      const row = document.createElement('div');
+      row.className = 'node-row';
+      const head = document.createElement('div');
+      head.className = 'node-head';
+      head.textContent = node.label;
+      row.appendChild(head);
+      for (const field of ['penetration', 'openness', 'resistance']) {
+        const value = Math.round(node[field] ?? 0);
+        const mini = document.createElement('div');
+        mini.className = 'mini-bar';
+        const label = document.createElement('span');
+        label.className = 'mini-label';
+        label.textContent = FIELD_LABELS[field];
+        const bar = document.createElement('div');
+        bar.className = 'bar mini';
+        const fill = document.createElement('div');
+        fill.className = 'bar-fill';
+        fill.style.width = `${value}%`;
+        fill.style.backgroundColor = FIELD_COLORS[field];
+        bar.appendChild(fill);
+        const val = document.createElement('span');
+        val.className = 'mini-value';
+        val.textContent = `${value}`;
+        mini.append(label, bar, val);
+        row.appendChild(mini);
+      }
+      container.appendChild(row);
+    }
+  }
+
+  renderLineage(lineage) {
+    const container = this.refs.lineage;
+    container.innerHTML = '';
+    if (!lineage || !lineage.strains) return;
+    const current = lineage.strains[lineage.current] ?? lineage.strains[0];
+    const info = document.createElement('div');
+    info.className = 'lineage-info';
+    info.textContent = `当前：${current?.label ?? '–'} · 分支数 ${lineage.strains.length}`;
+    container.appendChild(info);
+    const chips = document.createElement('div');
+    chips.className = 'chips';
+    if (lineage.strains.length >= 2) {
+      const split = document.createElement('span');
+      split.className = 'chip strain';
+      split.textContent = '已分裂';
+      chips.appendChild(split);
+    }
+    if (current?.parentId) {
+      const parent = document.createElement('span');
+      parent.className = 'chip tag';
+      parent.textContent = `源自 ${current.parentId}`;
+      chips.appendChild(parent);
+    }
+    container.appendChild(chips);
   }
 
   showStart(history) {
@@ -189,7 +341,7 @@ export class Interface {
     this.renderHistory(this.refs.startHistory, history);
   }
 
-  showEnding(ending, state, history) {
+  showEnding(ending, state, history, lineage, markers) {
     this.lastHistory = history;
     this.refs.startOverlay.classList.add('hidden');
     this.refs.endingOverlay.classList.remove('hidden');
@@ -211,6 +363,24 @@ export class Interface {
       cell.append(label, value);
       stats.appendChild(cell);
     }
+
+    const meta = this.refs.endingMeta;
+    meta.innerHTML = '';
+    const strainCount = lineage?.strains?.length ?? 1;
+    const metaLine = document.createElement('div');
+    metaLine.className = 'lineage-info';
+    metaLine.textContent = `分支数 ${strainCount}`;
+    meta.appendChild(metaLine);
+    const chips = document.createElement('div');
+    chips.className = 'chips';
+    for (const marker of markers ?? []) {
+      const chip = document.createElement('span');
+      chip.className = 'chip strain';
+      chip.textContent = marker;
+      chips.appendChild(chip);
+    }
+    meta.appendChild(chips);
+
     this.renderHistory(this.refs.endingHistory, history);
   }
 
@@ -251,7 +421,7 @@ export class Interface {
       const cells = [
         String(index + 1),
         entry.endingTitle,
-        ...this.axisMeta.map((a) => String(Math.round(entry.state[a.id] ?? 0))),
+        ...this.axisMeta.map((a) => String(Math.round(entry.state?.[a.id] ?? 0))),
         String(entry.turn),
       ];
       cells.forEach((text) => {
