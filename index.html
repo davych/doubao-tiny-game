@@ -8,18 +8,23 @@
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
+  <!-- 全局 HUD 背景网格装饰，纯视觉，不参与选择器契约 -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
+
   <div id="app">
     <header id="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
-        <div>
+        <div class="brand-text">
           <h1>文明走向沙盘</h1>
           <p class="sub">卡牌驱动的涌现式状态推演 · 纯浏览器运行</p>
         </div>
       </div>
       <div class="meta">
-        <div class="meta-item">回合 <span id="turn-badge">– / –</span></div>
-        <div class="meta-item">种子 <span id="seed-badge">–</span></div>
+        <div class="meta-item meta-badge">回合 <span id="turn-badge">– / –</span></div>
+        <div class="meta-item meta-badge">种子 <span id="seed-badge">–</span></div>
       </div>
     </header>
 
@@ -34,17 +39,26 @@
     <main id="layout">
       <aside id="left-column" class="column">
         <section class="panel" id="dashboard-panel">
-          <h2 class="panel-title">状态仪表盘</h2>
+          <header class="panel-head">
+            <span class="panel-eyebrow" aria-hidden="true"></span>
+            <h2 class="panel-title">状态仪表盘</h2>
+          </header>
           <div id="dashboard"></div>
         </section>
 
         <section class="panel" id="traits-panel">
-          <h2 class="panel-title">抽象特质</h2>
+          <header class="panel-head">
+            <span class="panel-eyebrow" aria-hidden="true"></span>
+            <h2 class="panel-title">抽象特质</h2>
+          </header>
           <div id="traits"></div>
         </section>
 
         <section class="panel" id="history-panel">
-          <h2 class="panel-title">历史曲线</h2>
+          <header class="panel-head">
+            <span class="panel-eyebrow" aria-hidden="true"></span>
+            <h2 class="panel-title">历史曲线</h2>
+          </header>
           <div id="history-chart" class="history-chart"></div>
         </section>
       </aside>
@@ -56,35 +70,51 @@
 
       <aside id="right-column" class="column">
         <section class="panel" id="nodes-panel">
-          <h2 class="panel-title">群落网络</h2>
+          <header class="panel-head">
+            <span class="panel-eyebrow" aria-hidden="true"></span>
+            <h2 class="panel-title">群落网络</h2>
+          </header>
           <div id="nodes"></div>
           <div id="links" class="link-list"></div>
         </section>
 
         <section class="panel" id="lineage-panel">
-          <h2 class="panel-title">谱系</h2>
+          <header class="panel-head">
+            <span class="panel-eyebrow" aria-hidden="true"></span>
+            <h2 class="panel-title">谱系</h2>
+          </header>
           <div id="lineage"></div>
         </section>
 
         <section class="panel" id="pending-panel">
-          <h2 class="panel-title">待生效链式事件</h2>
+          <header class="panel-head">
+            <span class="panel-eyebrow" aria-hidden="true"></span>
+            <h2 class="panel-title">待生效链式事件</h2>
+          </header>
           <div id="pending-list" class="pending-list"></div>
         </section>
 
         <section class="panel" id="log-panel">
-          <h2 class="panel-title">结算记录</h2>
+          <header class="panel-head">
+            <span class="panel-eyebrow" aria-hidden="true"></span>
+            <h2 class="panel-title">结算记录</h2>
+          </header>
           <div id="log" class="log"></div>
         </section>
       </aside>
     </main>
 
     <section id="hand-panel">
-      <h2 class="panel-title">本轮决策</h2>
+      <header class="panel-head hand-head">
+        <span class="panel-eyebrow" aria-hidden="true"></span>
+        <h2 class="panel-title">本轮决策</h2>
+      </header>
       <div id="decision-list" class="decision-list"></div>
     </section>
 
     <div id="start-overlay" class="overlay">
       <div class="overlay-card">
+        <p class="overlay-kicker">CIVILIZATION SANDBOX · HUD</p>
         <h2>文明走向沙盘</h2>
         <p class="lead">
           每回合选择一张决策卡，调整规则与事件的触发权重；规则卡按概率随机结算，
