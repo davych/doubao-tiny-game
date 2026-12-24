@@ -1,0 +1,12 @@
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# Editor / local temp
+.vscode/
+.idea/
+*.swp
+*.tmp
+
+# Dependencies (this prototype intentionally has none)
+node_modules/

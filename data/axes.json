@@ -1,0 +1,45 @@
+{
+  "bounds": { "min": 0, "max": 100, "start": 50 },
+  "turns": 8,
+  "rulesPerTurn": 2,
+  "mutationChance": 0.35,
+  "reach": {
+    "start": 30,
+    "min": 0,
+    "max": 100,
+    "spreadBoost": 0.3,
+    "regression": 0.1
+  },
+  "axes": [
+    {
+      "id": "prosperity",
+      "label": "繁荣",
+      "desc": "物资积累、贸易往来与建设活力",
+      "color": "#f5c451"
+    },
+    {
+      "id": "cohesion",
+      "label": "凝聚",
+      "desc": "群体认同、互助意愿与协作纽带",
+      "color": "#7bd88f"
+    },
+    {
+      "id": "stability",
+      "label": "稳定",
+      "desc": "秩序、制度运行与日常节奏的平稳度",
+      "color": "#6db7f5"
+    },
+    {
+      "id": "resilience",
+      "label": "韧性",
+      "desc": "承受冲击、调整恢复与自我修复的能力",
+      "color": "#b48cf2"
+    },
+    {
+      "id": "tension",
+      "label": "紧张",
+      "desc": "内部摩擦、分歧压力与对立情绪",
+      "color": "#ef6f6f"
+    }
+  ]
+}

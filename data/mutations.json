@@ -1,0 +1,58 @@
+{
+  "mutations": [
+    {
+      "id": "m_mobility",
+      "title": "往来加速",
+      "flavor": "人员与物资的流动节奏突然加快，新的机会扩散开来，日常秩序也被推着改变。",
+      "tag": "trade",
+      "weight": 3,
+      "reach": 8,
+      "effects": { "prosperity": 6, "stability": -4 }
+    },
+    {
+      "id": "m_bond",
+      "title": "纽带强化",
+      "flavor": "互助的意愿在一段时期内自发增强，协作更紧密，分歧的空间被相应压缩。",
+      "tag": "festival",
+      "weight": 3,
+      "reach": 4,
+      "effects": { "cohesion": 7, "tension": -5 }
+    },
+    {
+      "id": "m_seclusion",
+      "title": "自发收缩",
+      "flavor": "群体转向内部巩固，对外往来减少；自我修复能力提升，交换与产出随之放缓。",
+      "tag": "security",
+      "weight": 2.5,
+      "reach": -7,
+      "effects": { "resilience": 5, "prosperity": -4 }
+    },
+    {
+      "id": "m_shift",
+      "title": "需求迁移",
+      "flavor": "关注点与诉求发生偏移，旧有默契受到考验，应对变化的经验则在过程中积累。",
+      "tag": "risk",
+      "weight": 2.5,
+      "reach": -2,
+      "effects": { "tension": 6, "cohesion": -3, "resilience": 3 }
+    },
+    {
+      "id": "m_knowledge",
+      "title": "经验沉淀",
+      "flavor": "技艺与教训被整理成可复用的底稿，长远积累更扎实，当下的协作投入有所减少。",
+      "tag": "scholarship",
+      "weight": 3,
+      "reach": 0,
+      "effects": { "prosperity": 4, "resilience": 5, "cohesion": -2 }
+    },
+    {
+      "id": "m_friction",
+      "title": "摩擦累积",
+      "flavor": "细碎的分歧持续叠加，紧张感逐步抬升，秩序与认同在摩擦中被慢慢消耗。",
+      "tag": "conflict",
+      "weight": 2.5,
+      "reach": -3,
+      "effects": { "tension": 7, "stability": -4, "cohesion": -3 }
+    }
+  ]
+}

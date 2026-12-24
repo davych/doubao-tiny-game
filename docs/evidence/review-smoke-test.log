@@ -1,0 +1,44 @@
+seed=1 ending=e_common turn=9 finite=true reach=56 state= {
+  prosperity: 91,
+  cohesion: 81,
+  stability: 55,
+  resilience: 99,
+  tension: 76,
+  reach: 55.92505271
+}
+seed=2 ending=e_balanced turn=9 finite=true reach=54 state= {
+  prosperity: 79,
+  cohesion: 80,
+  stability: 44,
+  resilience: 100,
+  tension: 90,
+  reach: 54.04974079
+}
+seed=3 ending=e_common turn=9 finite=true reach=51 state= {
+  prosperity: 99,
+  cohesion: 82,
+  stability: 65,
+  resilience: 100,
+  tension: 91,
+  reach: 51.418857380000006
+}
+seed=4 ending=e_common turn=9 finite=true reach=55 state= {
+  prosperity: 100,
+  cohesion: 75,
+  stability: 62,
+  resilience: 87,
+  tension: 76,
+  reach: 54.83668136
+}
+seed=5 ending=e_standoff turn=9 finite=true reach=51 state= {
+  prosperity: 88,
+  cohesion: 78,
+  stability: 37,
+  resilience: 86,
+  tension: 89,
+  reach: 51.43902487
+}
+同 seed 复现断言通过
+衍变事件触发断言通过
+结局条件断言通过
+smoke test passed

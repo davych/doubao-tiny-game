@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文明走向沙盘 · Civ Sandbox</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>文明走向沙盘</h1>
+          <p class="sub">卡牌驱动的涌现式状态推演 · 纯浏览器运行</p>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-item">回合 <span id="turn-badge">– / –</span></div>
+        <div class="meta-item">种子 <span id="seed-badge">–</span></div>
+      </div>
+    </header>
+
+    <main id="layout">
+      <section id="scene-wrap">
+        <div id="scene" aria-label="三维沙盘场景"></div>
+        <div id="scene-hint">拖拽可环绕视角 · 场景随五轴状态实时变化</div>
+      </section>
+
+      <aside id="sidebar">
+        <section class="panel" id="decision-panel">
+          <h2 class="panel-title">本轮决策</h2>
+          <div id="decision-list" class="decision-list"></div>
+        </section>
+
+        <section class="panel" id="dashboard-panel">
+          <h2 class="panel-title">状态仪表盘</h2>
+          <div id="dashboard"></div>
+        </section>
+
+        <section class="panel" id="log-panel">
+          <h2 class="panel-title">结算记录</h2>
+          <div id="log" class="log"></div>
+        </section>
+      </aside>
+    </main>
+
+    <div id="start-overlay" class="overlay">
+      <div class="overlay-card">
+        <h2>文明走向沙盘</h2>
+        <p class="lead">
+          每回合选择一张决策卡，调整规则触发的权重；规则卡按概率随机结算，
+          推动繁荣、凝聚、稳定、韧性、紧张五条状态轴走向不同结局。
+          可反复重开，并在历史记录中对比不同路径。
+        </p>
+        <ul class="rules-list">
+          <li>决策影响本轮规则的触发倾向，规则结算结果由权重随机产生。</li>
+          <li>状态轴取值 0–100，跨过低 / 中 / 高区间会改变场景外观与氛围。</li>
+          <li>冲突只是高成本的破坏性分支，不构成胜利条件；结局为多种定性走向之一。</li>
+        </ul>
+        <button id="start-btn" class="btn primary">开始一局</button>
+        <div id="start-history" class="history-block"></div>
+      </div>
+    </div>
+
+    <div id="ending-overlay" class="overlay hidden">
+      <div class="overlay-card">
+        <p class="ending-kicker">本局结局</p>
+        <h2 id="ending-title">–</h2>
+        <p id="ending-flavor" class="lead"></p>
+        <div id="ending-stats" class="ending-stats"></div>
+        <div id="ending-history" class="history-block"></div>
+        <div class="btn-row">
+          <button id="restart-btn" class="btn primary">再来一局</button>
+          <button id="back-btn" class="btn ghost">返回首页</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

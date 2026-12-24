@@ -1,0 +1,139 @@
+// 应用入口：加载配置 → 组装引擎 / 场景 / 界面 → 驱动回合流程。
+import { CivEngine } from './sim/engine.js';
+import { ThreeWorld } from './scene/world.js';
+import { Interface } from './ui/interface.js';
+
+const HISTORY_KEY = 'civ-sandbox-runs-v1';
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function loadJson(name) {
+  const res = await fetch(`./data/${name}.json`);
+  if (!res.ok) throw new Error(`加载 data/${name}.json 失败：HTTP ${res.status}`);
+  return res.json();
+}
+
+function loadHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(entry) {
+  const list = loadHistory();
+  list.push(entry);
+  while (list.length > 12) list.shift();
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+  } catch {
+    /* 隐私模式等场景下忽略持久化失败 */
+  }
+  return list;
+}
+
+const refs = {
+  turnBadge: document.getElementById('turn-badge'),
+  seedBadge: document.getElementById('seed-badge'),
+  decisionList: document.getElementById('decision-list'),
+  dashboard: document.getElementById('dashboard'),
+  log: document.getElementById('log'),
+  startOverlay: document.getElementById('start-overlay'),
+  startBtn: document.getElementById('start-btn'),
+  startHistory: document.getElementById('start-history'),
+  endingOverlay: document.getElementById('ending-overlay'),
+  endingTitle: document.getElementById('ending-title'),
+  endingFlavor: document.getElementById('ending-flavor'),
+  endingStats: document.getElementById('ending-stats'),
+  endingHistory: document.getElementById('ending-history'),
+  restartBtn: document.getElementById('restart-btn'),
+  backBtn: document.getElementById('back-btn'),
+};
+
+async function boot() {
+  const [axes, decisions, rules, endings, mutations] = await Promise.all(
+    ['axes', 'decisions', 'rules', 'endings', 'mutations'].map(loadJson),
+  );
+  const config = { axes, decisions, rules, endings, mutations };
+
+  const engine = new CivEngine(config);
+  const world = new ThreeWorld(document.getElementById('scene'));
+  const ui = new Interface(refs, axes.axes, {
+    onStart: startRun,
+    onDecision: handleDecision,
+  });
+
+  let running = false;
+
+  function randomSeed() {
+    return Math.floor(Math.random() * 2147483647);
+  }
+
+  function startRun() {
+    engine.reset(randomSeed());
+    ui.reset();
+    ui.hideOverlays();
+    ui.setSeed(engine.seed);
+    ui.setTurn(engine.turn, engine.totalTurns);
+    world.setState(engine.state);
+    renderDecisionHand();
+  }
+
+  function renderDecisionHand() {
+    ui.setTurn(engine.turn, engine.totalTurns);
+    ui.renderDecisions(engine.availableDecisions());
+  }
+
+  async function handleDecision(decisionId) {
+    if (running) return;
+    running = true;
+
+    engine.applyDecision(decisionId);
+    const decisionRecord = engine.log[engine.log.length - 1];
+    ui.appendEntry(decisionRecord);
+    ui.updateDashboard(engine.state);
+    world.setState(engine.state);
+    await delay(500);
+
+    const records = engine.settle();
+    for (const record of records) {
+      ui.appendEntry(record);
+      ui.updateDashboard(engine.state);
+      world.setState(engine.state);
+      await delay(550);
+    }
+
+    const ending = engine.evaluateEnding();
+    if (ending) {
+      finishRun(ending);
+    } else if (engine.isOver()) {
+      finishRun(engine.fallbackEnding());
+    } else {
+      engine.advanceTurn();
+      renderDecisionHand();
+    }
+    running = false;
+  }
+
+  function finishRun(ending) {
+    world.setState(engine.state, ending.palette);
+    const snapshot = engine.snapshot();
+    const history = saveHistory({
+      date: new Date().toISOString(),
+      seed: snapshot.seed,
+      endingId: ending.id,
+      endingTitle: ending.title,
+      turn: snapshot.turn,
+      state: { ...snapshot.state },
+    });
+    ui.showEnding(ending, engine.state, history);
+  }
+
+  ui.showStart(loadHistory());
+}
+
+boot().catch((error) => {
+  console.error('启动失败：', error);
+  refs.startOverlay.classList.remove('hidden');
+  refs.startHistory.innerHTML = `<p class="history-empty">页面初始化失败：${error.message}</p>`;
+});

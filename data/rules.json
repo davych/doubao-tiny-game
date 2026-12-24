@@ -1,0 +1,130 @@
+{
+  "rules": [
+    {
+      "id": "r_market_day",
+      "title": "集市日",
+      "flavor": "摊位沿道路排开，物产与手艺互相交换，人流带来轻快的活力。",
+      "tag": "trade",
+      "baseWeight": 5,
+      "reach": 5,
+      "effects": { "prosperity": 5, "cohesion": 2 }
+    },
+    {
+      "id": "r_bazaar_talk",
+      "title": "市集闲谈",
+      "flavor": "交换消息的同时也交换看法，热闹之中偶有意见相左的低语。",
+      "tag": "trade",
+      "baseWeight": 4,
+      "reach": 3,
+      "effects": { "cohesion": 2, "tension": 3 }
+    },
+    {
+      "id": "r_procession",
+      "title": "节庆巡游",
+      "flavor": "队伍穿过街巷，共同的节奏把分散的人群拢成一条主线。",
+      "tag": "festival",
+      "baseWeight": 4,
+      "reach": 4,
+      "effects": { "cohesion": 5, "tension": -4 }
+    },
+    {
+      "id": "r_music_house",
+      "title": "乐艺传习",
+      "flavor": "歌谣与手作技艺在午后被传授，温和的乐趣积累成日常的安定感。",
+      "tag": "festival",
+      "baseWeight": 3,
+      "reach": 2,
+      "effects": { "cohesion": 3, "prosperity": 2 }
+    },
+    {
+      "id": "r_housing",
+      "title": "院落修缮",
+      "flavor": "合力修整屋顶与院墙，居住环境逐渐稳固，公共事务也有了头绪。",
+      "tag": "construction",
+      "baseWeight": 4,
+      "reach": 1,
+      "effects": { "prosperity": 4, "stability": 3 }
+    },
+    {
+      "id": "r_roadwork",
+      "title": "通路整理",
+      "flavor": "清理与铺设往来通道，运输变得顺畅，邻里之间的往来更方便。",
+      "tag": "construction",
+      "baseWeight": 4,
+      "reach": 2,
+      "effects": { "prosperity": 5, "stability": 2 }
+    },
+    {
+      "id": "r_watch",
+      "title": "志愿巡守",
+      "flavor": "轮流值守外围与要道，互助的安全感提升，警戒也带来些许克制。",
+      "tag": "security",
+      "baseWeight": 4,
+      "reach": -4,
+      "effects": { "resilience": 5, "tension": 4 }
+    },
+    {
+      "id": "r_drill",
+      "title": "应急演练",
+      "flavor": "模拟突发状况并演练配合，反应更快了，紧绷的气息也随之加重。",
+      "tag": "security",
+      "baseWeight": 3,
+      "reach": -3,
+      "effects": { "resilience": 3, "tension": 5, "stability": 2 }
+    },
+    {
+      "id": "r_archive",
+      "title": "典籍整理",
+      "flavor": "记录经验、图谱与教训，后人遇到相似处境时有据可循。",
+      "tag": "scholarship",
+      "baseWeight": 3,
+      "reach": 0,
+      "effects": { "resilience": 4, "prosperity": 3 }
+    },
+    {
+      "id": "r_workshop",
+      "title": "技艺工坊",
+      "flavor": "分工协作打磨产品，手艺精进带动产出，经验在工坊里沉淀下来。",
+      "tag": "scholarship",
+      "baseWeight": 4,
+      "reach": 1,
+      "effects": { "prosperity": 5, "resilience": 2 }
+    },
+    {
+      "id": "r_dispute",
+      "title": "意见争执",
+      "flavor": "围绕资源与做法出现公开分歧，讨论变成对峙，彼此的信任有所损耗。",
+      "tag": "conflict",
+      "baseWeight": 3.5,
+      "reach": -2,
+      "effects": { "tension": 8, "cohesion": -6 }
+    },
+    {
+      "id": "r_raiders",
+      "title": "外部扰动",
+      "flavor": "路途上的不确定因素带来惊扰，应对占用精力，秩序受到短暂冲击。",
+      "tag": "risk",
+      "baseWeight": 3.5,
+      "reach": -3,
+      "effects": { "tension": 7, "resilience": -4, "stability": -4, "cohesion": -3 }
+    },
+    {
+      "id": "r_council",
+      "title": "议事协调",
+      "flavor": "常规议事把诉求摆上台面，协调后的安排让日常运行更有章法。",
+      "tag": "governance",
+      "baseWeight": 4,
+      "reach": 0,
+      "effects": { "stability": 5, "cohesion": 2 }
+    },
+    {
+      "id": "r_harvest_short",
+      "title": "收成波动",
+      "flavor": "一段时期的产出不如预期，储备被消耗；众人在配合中磨出了抗压习惯。",
+      "tag": "crisis",
+      "baseWeight": 3.5,
+      "reach": -2,
+      "effects": { "prosperity": -7, "resilience": 3, "tension": 5, "stability": -3, "cohesion": -2 }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+PASS	B1	状态轴与扩散度极端值钳制	axesOk=true reachOk=true reach=0
+PASS	B2	同 seed 快照（含衍变事件）可复现	两轮快照完全一致
+PASS	B3	空衍变事件池不崩溃、不产生事件	crashed=false mutationCount=0
+WARN	B4	零权重事件抽取（引擎内部边界）	权重 0 仍被选中（校验层已禁止 weight≤0，引擎未二次防护）
+WARN	B5	决策卡用尽后的行为	剩余手牌=0；对未知/已用尽决策显式抛错=false（未抛错，非静默损坏）
+PASS	B6	结局条件重叠与数组顺序优先	各结局条件互不重叠
+PASS	B7	400 局对局无崩溃 / 无 NaN / 回合不越界	bad=0 tally={"e_common":225,"e_balanced":152,"e_standoff":18,"e_steadfast":4,"e_peak":1}

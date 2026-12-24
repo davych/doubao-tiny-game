@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>边界钳制审查 · Civ Sandbox</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <style>
+    body { margin: 0; background: #0c1017; color: #e8edf4; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; padding: 28px; }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    p { color: #9aa7b8; font-size: 13px; line-height: 1.7; }
+    table { border-collapse: collapse; width: 100%; max-width: 980px; margin-top: 18px; font-size: 13px; }
+    th, td { border-bottom: 1px solid rgba(255,255,255,.09); padding: 10px 12px; text-align: center; }
+    th { color: #9aa7b8; font-weight: 500; }
+    .pass { color: #7bd88f; font-weight: 600; }
+    .card { background: rgba(19,25,35,.86); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 18px; max-width: 980px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>边界钳制审查：0–100 上限 / 下限</h1>
+    <p>审查脚本直接构造引擎，先把五轴压到 0 后施加大额正向效果，再压到 100 后施加大额负向效果；所有数值必须保持在 0–100，扩散度同样钳制在 0–100。</p>
+    <table>
+      <thead>
+        <tr><th>检查项</th><th>操作前</th><th>施加效果</th><th>结果值</th><th>期望</th><th>结论</th></tr>
+      </thead>
+      <tbody id="boundary-rows"><tr><td colspan="6">加载中…</td></tr></tbody>
+    </table>
+  </div>
+
+  <script type="module">
+    import { CivEngine } from '../js/sim/engine.js';
+
+    const load = async (name) => (await fetch(`../data/${name}.json`)).json();
+    const [axes, decisions, rules, endings, mutations] = await Promise.all(
+      ['axes', 'decisions', 'rules', 'endings', 'mutations'].map(load),
+    );
+    const engine = new CivEngine({ axes, decisions, rules, endings, mutations }, 42);
+    const axisIds = axes.axes.map((axis) => axis.id);
+    const rows = [];
+
+    engine.state = Object.fromEntries(axisIds.map((id) => [id, 0]));
+    engine.applyEffects(Object.fromEntries(axisIds.map((id) => [id, 1000])));
+    for (const id of axisIds) {
+      rows.push({ item: `${axes.axes.find((a) => a.id === id).label} 正向越界`, before: 0, delta: '+1000', actual: engine.state[id], expected: 100 });
+    }
+
+    engine.state = Object.fromEntries(axisIds.map((id) => [id, 100]));
+    engine.applyEffects(Object.fromEntries(axisIds.map((id) => [id, -1000])));
+    for (const id of axisIds) {
+      rows.push({ item: `${axes.axes.find((a) => a.id === id).label} 负向越界`, before: 100, delta: '-1000', actual: engine.state[id], expected: 0 });
+    }
+
+    engine.state.reach = 0;
+    engine.applyReach(1000);
+    rows.push({ item: '扩散度正向越界', before: 0, delta: '+1000', actual: Math.round(engine.state.reach), expected: 100 });
+
+    engine.state.reach = 100;
+    engine.applyReach(-1000);
+    rows.push({ item: '扩散度负向越界', before: 100, delta: '-1000', actual: Math.round(engine.state.reach), expected: 0 });
+
+    const tbody = document.getElementById('boundary-rows');
+    tbody.innerHTML = rows.map((row) => {
+      const pass = row.actual === row.expected;
+      return `<tr>
+        <td>${row.item}</td><td>${row.before}</td><td>${row.delta}</td>
+        <td>${row.actual}</td><td>${row.expected}</td>
+        <td class="${pass ? 'pass' : ''}">${pass ? '通过' : '失败'}</td>
+      </tr>`;
+    }).join('');
+  </script>
+</body>
+</html>

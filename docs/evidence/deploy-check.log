@@ -1,0 +1,16 @@
+200  /
+200  /index.html
+200  /css/style.css
+200  /favicon.svg
+200  /data/axes.json
+200  /data/decisions.json
+200  /data/rules.json
+200  /data/endings.json
+200  /data/mutations.json
+200  /js/main.js
+200  /js/sim/engine.js
+200  /js/scene/world.js
+200  /js/ui/interface.js
+200  /vendor/three.module.js
+200  /scripts/validate-config.mjs
+200  /scripts/smoke-test.mjs

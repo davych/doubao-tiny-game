@@ -1,0 +1,75 @@
+{
+  "endings": [
+    {
+      "id": "e_peak",
+      "title": "繁荣鼎盛",
+      "palette": "gold",
+      "flavor": "物产丰足、往来有序，公共生活富有光泽；纽带与秩序共同支撑起一段上升期。",
+      "condition": {
+        "all": {
+          "prosperity": { "min": 70 },
+          "cohesion": { "min": 55 },
+          "stability": { "min": 55 },
+          "tension": { "max": 45 }
+        }
+      }
+    },
+    {
+      "id": "e_common",
+      "title": "凝聚共同体",
+      "palette": "green",
+      "flavor": "协作意愿与共同认同占据主导，群体在互助中形成稳固的集体感。",
+      "condition": {
+        "all": {
+          "cohesion": { "min": 70 },
+          "stability": { "min": 55 },
+          "resilience": { "min": 55 }
+        }
+      }
+    },
+    {
+      "id": "e_steadfast",
+      "title": "坚韧自治",
+      "palette": "violet",
+      "flavor": "不追求表面繁华，群体在长期磨合中练出了恢复与自处的能力，外部压力并未压垮结构。",
+      "condition": {
+        "all": {
+          "resilience": { "min": 70 },
+          "tension": { "min": 40 },
+          "prosperity": { "max": 60 }
+        }
+      }
+    },
+    {
+      "id": "e_standoff",
+      "title": "紧绷对峙",
+      "palette": "crimson",
+      "flavor": "分歧压力持续居高，秩序在对峙边缘勉强维持；平衡随时可能被打破。",
+      "condition": {
+        "all": {
+          "tension": { "min": 70 },
+          "stability": { "max": 40 }
+        }
+      }
+    },
+    {
+      "id": "e_fracture",
+      "title": "动荡溃散",
+      "palette": "ash",
+      "flavor": "秩序与认同先后走低，公共生活失去支撑，群体走向松散与失序。",
+      "condition": {
+        "all": {
+          "stability": { "min": 0, "max": 35 },
+          "cohesion": { "min": 0, "max": 45 }
+        }
+      }
+    },
+    {
+      "id": "e_balanced",
+      "title": "平稳中庸",
+      "palette": "neutral",
+      "flavor": "各项指标处于中段，既无突出的优势，也未坠入明显的危机；路径仍留有多种可能。",
+      "condition": { "fallback": true }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+T01 first-load: overlay=visible errors=0 failed=0
+T02 start-game: turn=1 / 8 seed=8892656 cards=8
+T03 decision-click: decisionEntries=1 stateChanged=true
+T04 rule-settle-log: ruleEntries=2
+T05 mutation-event: mutationEntries=1 turnsPlayed=4
+T06 reach-chip-amplify: reachChips=14 amplifiedMarkers=6
+T07 boundary-clamp: raw=["58","55","53","69","84","34"] values=[58,55,53,69,84,34] inRange=true
+T09 ending-fallback: ending=坚韧自治
+T08 restart-history: endingHistoryRows=1 startHistoryRows=1
+T12 extreme-combination: cardsPlayed=12 appAlive=1 errors=0
+T11 narrow-layout: width=420 errors=0
+T10 webgl-fallback: fallbackNote=1 dashboardMetrics=6 errors=0
+SUMMARY_ERRORS main=[] failed=[]
