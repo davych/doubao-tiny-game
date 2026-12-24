@@ -26,7 +26,7 @@
 
 - **顶部横幅**：顶栏 `#topbar` 展示标题、回合徽章 `#turn-badge` 与随机种子 `#seed-badge`；其下为阶段横幅 `#phase-banner`，呈现当前阶段标签、说明文案与配色边框。
 - **中央 3D 舞台**：`#scene-wrap` 内的 WebGL 画布占据版面中央，是场景渲染与相机环绕视角的主区域；舞台下方保留视角提示 `#scene-hint`。
-- **左右悬浮 HUD 面板**：左侧 `#left-column` 依次为状态仪表盘 `#dashboard`、抽象特质 `#traits`、日志 `#log`；右侧 `#right-column` 依次为群落网络 `#nodes`、链路 `#links`、谱系份额 `#lineage`、待生效事件 `#pending-list`、历史曲线 `#history-chart`。面板以悬浮卡片形式叠在舞台两侧，窄屏（420px）下自动纵向堆叠、不产生横向溢出。
+- **左右悬浮 HUD 面板**：左侧 `#left-column` 依次为状态仪表盘 `#dashboard`、抽象特质 `#traits`、历史曲线 `#history-chart`；右侧 `#right-column` 依次为群落网络 `#nodes`、链路 `#links`、谱系份额 `#lineage`、待生效事件 `#pending-list`、结算日志 `#log`。面板以悬浮卡片形式叠在舞台两侧，窄屏（420px）下自动纵向堆叠、不产生横向溢出。
 - **底部手牌区**：`#hand-panel` / `#decision-list` 在舞台下方横向排列决策卡，卡片头部带路线 badge，底部列出效果 chips。
 
 ### 程序化 Three.js 场景
