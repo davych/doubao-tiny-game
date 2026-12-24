@@ -1,4 +1,4 @@
 regular start-screen: overlay visible, errors=0 pending
-regular turn-1-hand: cards=12 traits=4 nodes=6 links=9 bannerChars=52
+regular turn-1-hand: cards=12 traits=4 nodes=20 links=35 bannerChars=52
 regular turn-1-play: decisions=1 rules=2 chartSvg=1 pendingRows=1 errors=0
-harness rows=62 fails=0 errors=0
+harness rows=160 fails=0 errors=0

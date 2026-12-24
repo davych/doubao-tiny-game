@@ -83,33 +83,103 @@
   "nodes": [
     {
       "id": "n1",
-      "label": "北美区域",
+      "label": "美国",
       "start": { "penetration": 22, "openness": 52, "resistance": 38 }
     },
     {
       "id": "n2",
-      "label": "南美区域",
+      "label": "巴西",
       "start": { "penetration": 18, "openness": 46, "resistance": 44 }
     },
     {
       "id": "n3",
-      "label": "非洲区域",
+      "label": "尼日利亚",
       "start": { "penetration": 25, "openness": 58, "resistance": 32 }
     },
     {
       "id": "n4",
-      "label": "欧洲区域",
+      "label": "德国",
       "start": { "penetration": 15, "openness": 40, "resistance": 50 }
     },
     {
       "id": "n5",
-      "label": "东亚区域",
+      "label": "中国",
       "start": { "penetration": 20, "openness": 50, "resistance": 40 }
     },
     {
       "id": "n6",
-      "label": "澳新区域",
+      "label": "澳大利亚",
       "start": { "penetration": 17, "openness": 44, "resistance": 46 }
+    },
+    {
+      "id": "n7",
+      "label": "加拿大",
+      "start": { "penetration": 19, "openness": 48, "resistance": 41 }
+    },
+    {
+      "id": "n8",
+      "label": "墨西哥",
+      "start": { "penetration": 24, "openness": 42, "resistance": 47 }
+    },
+    {
+      "id": "n9",
+      "label": "阿根廷",
+      "start": { "penetration": 16, "openness": 39, "resistance": 49 }
+    },
+    {
+      "id": "n10",
+      "label": "哥伦比亚",
+      "start": { "penetration": 21, "openness": 51, "resistance": 36 }
+    },
+    {
+      "id": "n11",
+      "label": "英国",
+      "start": { "penetration": 18, "openness": 47, "resistance": 43 }
+    },
+    {
+      "id": "n12",
+      "label": "法国",
+      "start": { "penetration": 17, "openness": 45, "resistance": 42 }
+    },
+    {
+      "id": "n13",
+      "label": "西班牙",
+      "start": { "penetration": 14, "openness": 43, "resistance": 45 }
+    },
+    {
+      "id": "n14",
+      "label": "埃及",
+      "start": { "penetration": 23, "openness": 38, "resistance": 48 }
+    },
+    {
+      "id": "n15",
+      "label": "南非",
+      "start": { "penetration": 15, "openness": 41, "resistance": 44 }
+    },
+    {
+      "id": "n16",
+      "label": "印度",
+      "start": { "penetration": 26, "openness": 55, "resistance": 33 }
+    },
+    {
+      "id": "n17",
+      "label": "日本",
+      "start": { "penetration": 19, "openness": 49, "resistance": 39 }
+    },
+    {
+      "id": "n18",
+      "label": "印度尼西亚",
+      "start": { "penetration": 22, "openness": 53, "resistance": 35 }
+    },
+    {
+      "id": "n19",
+      "label": "沙特阿拉伯",
+      "start": { "penetration": 16, "openness": 36, "resistance": 51 }
+    },
+    {
+      "id": "n20",
+      "label": "新西兰",
+      "start": { "penetration": 13, "openness": 40, "resistance": 46 }
     }
   ],
   "links": [
@@ -121,7 +191,33 @@
     { "from": "n3", "to": "n5" },
     { "from": "n4", "to": "n5" },
     { "from": "n4", "to": "n6" },
-    { "from": "n5", "to": "n6" }
+    { "from": "n5", "to": "n6" },
+    { "from": "n1", "to": "n7" },
+    { "from": "n1", "to": "n8" },
+    { "from": "n7", "to": "n8" },
+    { "from": "n2", "to": "n9" },
+    { "from": "n2", "to": "n10" },
+    { "from": "n9", "to": "n10" },
+    { "from": "n4", "to": "n11" },
+    { "from": "n4", "to": "n12" },
+    { "from": "n4", "to": "n13" },
+    { "from": "n11", "to": "n12" },
+    { "from": "n12", "to": "n13" },
+    { "from": "n3", "to": "n14" },
+    { "from": "n3", "to": "n15" },
+    { "from": "n14", "to": "n15" },
+    { "from": "n5", "to": "n16" },
+    { "from": "n5", "to": "n17" },
+    { "from": "n5", "to": "n18" },
+    { "from": "n5", "to": "n19" },
+    { "from": "n16", "to": "n19" },
+    { "from": "n17", "to": "n18" },
+    { "from": "n6", "to": "n18" },
+    { "from": "n6", "to": "n20" },
+    { "from": "n1", "to": "n11" },
+    { "from": "n2", "to": "n12" },
+    { "from": "n3", "to": "n12" },
+    { "from": "n14", "to": "n19" }
   ],
   "phases": [
     {

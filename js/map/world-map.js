@@ -10,14 +10,28 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const W = 1000;
 const H = 500;
 
-// 节点示意坐标（抽象定位，非现实疆域边界）。
+// 节点示意坐标（抽象定位，非现实疆域边界；仅标注位置方向，不绘制国界或岛屿归属线）。
 const NODE_GEO = {
-  n1: { lon: -102, lat: 38 },
-  n2: { lon: -58, lat: -14 },
-  n3: { lon: 22, lat: 6 },
-  n4: { lon: 18, lat: 51 },
-  n5: { lon: 108, lat: 34 },
-  n6: { lon: 134, lat: -24 },
+  n1: { lon: -98, lat: 39 },
+  n2: { lon: -52, lat: -10 },
+  n3: { lon: 8, lat: 10 },
+  n4: { lon: 10, lat: 51 },
+  n5: { lon: 104, lat: 35 },
+  n6: { lon: 134, lat: -25 },
+  n7: { lon: -106, lat: 56 },
+  n8: { lon: -102, lat: 23 },
+  n9: { lon: -64, lat: -34 },
+  n10: { lon: -74, lat: 4 },
+  n11: { lon: -2, lat: 54 },
+  n12: { lon: 2, lat: 47 },
+  n13: { lon: -4, lat: 40 },
+  n14: { lon: 30, lat: 27 },
+  n15: { lon: 24, lat: -29 },
+  n16: { lon: 78, lat: 22 },
+  n17: { lon: 138, lat: 37 },
+  n18: { lon: 113, lat: -2 },
+  n19: { lon: 45, lat: 24 },
+  n20: { lon: 172, lat: -41 },
 };
 
 // 阶段氛围：海洋底色与陆地倾向；结局调色板在此基础上覆盖。
@@ -115,10 +129,6 @@ function ringToPath(points) {
 function finiteNumber(value, fallback) {
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
-}
-
-function truncate(text, max) {
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
 export class WorldMap {
@@ -377,12 +387,9 @@ export class WorldMap {
       shareDot.classList.add('node-share');
       const label = document.createElementNS(SVG_NS, 'text');
       label.classList.add('node-label');
-      label.setAttribute('y', '-22');
-      const feedback = document.createElementNS(SVG_NS, 'text');
-      feedback.classList.add('node-feedback');
-      feedback.setAttribute('y', '30');
+      label.setAttribute('y', '-14');
 
-      group.append(ring, core, shareDot, label, feedback);
+      group.append(ring, core, shareDot, label);
       this.nodeGroup.appendChild(group);
     }
     this._styleNodes();
@@ -402,14 +409,12 @@ export class WorldMap {
       const core = group.querySelector('.node-core');
       const shareDot = group.querySelector('.node-share');
       const label = group.querySelector('.node-label');
-      const caption = group.querySelector('.node-feedback');
 
       const penetration = node.penetration / 100;
-      const openness = node.openness / 100;
       const resistance = node.resistance / 100;
 
-      const coreR = 7 + penetration * 9;
-      const ringR = 11 + resistance * 7;
+      const coreR = 5 + penetration * 7;
+      const ringR = 8 + resistance * 5;
       ring.setAttribute('r', ringR.toFixed(1));
       ring.setAttribute('stroke', TONE_COLORS[feedback.tone]);
       core.setAttribute('r', coreR.toFixed(1));
@@ -430,24 +435,7 @@ export class WorldMap {
 
       label.textContent = node.label;
 
-      // 反馈文案按分号拆行，最多两行；完整文案放入 title 与详情浮层。
-      const clauses = feedback.text.split('；');
-      const line1 = truncate(clauses[0] ?? '', 22);
-      const line2 = truncate(clauses.slice(1).join('；'), 22);
-      caption.innerHTML = '';
-      const t1 = document.createElementNS(SVG_NS, 'tspan');
-      t1.setAttribute('x', 0);
-      t1.setAttribute('dy', '0');
-      t1.textContent = line1;
-      caption.appendChild(t1);
-      if (line2) {
-        const t2 = document.createElementNS(SVG_NS, 'tspan');
-        t2.setAttribute('x', 0);
-        t2.setAttribute('dy', '12');
-        t2.textContent = line2;
-        caption.appendChild(t2);
-      }
-
+      // 反馈全文进入悬停 title 与点击详情浮层；节点标记上只持久显示国名标签，避免密集拥挤。
       group.dataset.tone = feedback.tone;
       group.dataset.feedback = feedback.text;
 

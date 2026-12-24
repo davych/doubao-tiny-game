@@ -127,10 +127,11 @@ for (const trait of axes.traits ?? []) {
   }
 }
 
-// 节点：恰好 6 个，start 字段齐全
-if ((axes.nodes ?? []).length !== 6) errors.push(`节点数量应为 6，实际 ${(axes.nodes ?? []).length}`);
+// 节点：18–24 个代表性区域，start 字段齐全
+const nodeCount = (axes.nodes ?? []).length;
+if (nodeCount < 18 || nodeCount > 24) errors.push(`节点数量应在 18–24，实际 ${nodeCount}`);
 for (const node of axes.nodes ?? []) {
-  if (!/^n[1-6]$/.test(node.id)) errors.push(`节点 id 非法: ${node.id}`);
+  if (!/^n\d+$/.test(node.id)) errors.push(`节点 id 非法: ${node.id}`);
   const start = node.start ?? {};
   for (const field of NODE_FIELDS) {
     if (!finiteNumber(start[field])) errors.push(`节点 ${node.id} 缺少起始字段 ${field}`);
@@ -138,9 +139,9 @@ for (const node of axes.nodes ?? []) {
   }
 }
 
-// 链路：8–10 条边，端点存在，无自环、无重复无向边
+// 链路：端点存在，无自环、无重复无向边（数量随节点规模配置）
 const links = axes.links ?? [];
-if (links.length < 8 || links.length > 10) errors.push(`链路数量应在 8–10，实际 ${links.length}`);
+if (links.length < 1 || links.length > 60) errors.push(`链路数量应在 1–60，实际 ${links.length}`);
 const linkPairs = new Set();
 for (const link of links) {
   if (!nodeIds.has(link.from)) errors.push(`链路端点不存在: ${link.from}`);

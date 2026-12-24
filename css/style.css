@@ -189,10 +189,9 @@ body {
 .node-core { stroke: rgba(255, 255, 255, 0.25); stroke-width: 1; }
 .node-share { fill: #6db7f5; stroke: rgba(255, 255, 255, 0.3); stroke-width: 1; }
 .node-label {
-  font-size: 12px; fill: var(--text); text-anchor: middle;
+  font-size: 10.5px; fill: var(--text); text-anchor: middle;
   paint-order: stroke; stroke: rgba(8, 12, 18, 0.8); stroke-width: 3;
 }
-.node-feedback { font-size: 9.5px; fill: var(--text-dim); text-anchor: middle; }
 .map-node.selected .node-ring { stroke-width: 3; }
 
 .map-detail {

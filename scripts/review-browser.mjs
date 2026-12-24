@@ -54,13 +54,14 @@ const seedBadge = (await page.textContent('#seed-badge')).trim();
 const cardCount = await page.locator('.decision-card').count();
 const traitRows = await page.locator('#traits .trait-row').count();
 const nodeRows = await page.locator('#nodes .node-row').count();
+const nodeCountCfg = await page.evaluate(() => window.civEngine?.axesCfg?.nodes?.length ?? 0);
 const lineageInfo = await page.locator('#lineage .lineage-info').count();
 const bannerVisible = await page.locator('#phase-banner').isVisible();
 await page.screenshot({ path: `${OUT}/test-02-start-game.png` });
-log(`T02 start-game: turn=${turnBadge} seed=${seedBadge} cards=${cardCount} traits=${traitRows} nodes=${nodeRows} lineage=${lineageInfo} banner=${bannerVisible}`);
+log(`T02 start-game: turn=${turnBadge} seed=${seedBadge} cards=${cardCount} traits=${traitRows} nodes=${nodeRows} nodesCfg=${nodeCountCfg} lineage=${lineageInfo} banner=${bannerVisible}`);
 if (!(cardCount >= 1 && cardCount <= 12)) fail(`T02 决策卡数量 ${cardCount} 不在 1–12`);
 if (traitRows !== 4) fail(`T02 特质行数 ${traitRows} ≠ 4`);
-if (nodeRows !== 6) fail(`T02 节点行数 ${nodeRows} ≠ 6`);
+if (nodeRows !== nodeCountCfg) fail(`T02 节点行数 ${nodeRows} ≠ 配置 ${nodeCountCfg}`);
 if (lineageInfo !== 1) fail(`T02 谱系信息行数 ${lineageInfo} ≠ 1`);
 if (!bannerVisible) fail('T02 阶段横幅不可见');
 
@@ -135,12 +136,12 @@ const traitsOk = traitValues.length === 4 && traitValues.every((v) => Number.isF
 log(`T06 traits-panel: values=${JSON.stringify(traitValues)} inRange=${traitsOk}`);
 if (!traitsOk) fail(`T06 特质数值越界或非有限: ${JSON.stringify(traitValues)}`);
 
-// T07 节点网络面板：六节点三字段 0–100；链路面板 #links 条目数 = 配置 links 数（9）
+// T07 节点网络面板：每节点三字段 0–100；链路面板 #links 条目数 = 配置 links 数
 await page.locator('#nodes').scrollIntoViewIfNeeded();
 await page.waitForTimeout(200);
 await page.screenshot({ path: `${OUT}/test-07-nodes-network.png` });
 const nodeValues = await page.$$eval('#nodes .mini-value', (els) => els.map((e) => Number(e.textContent.trim())));
-const nodesOk = nodeValues.length === 18 && nodeValues.every((v) => Number.isFinite(v) && v >= 0 && v <= 100);
+const nodesOk = nodeValues.length === nodeCountCfg * 3 && nodeValues.every((v) => Number.isFinite(v) && v >= 0 && v <= 100);
 const linkRows = await page.locator('#links .link-row').count();
 const linkConfigCount = await page.evaluate(() => window.civEngine?.axesCfg?.links?.length ?? 9);
 const linkDetail = await page.$$eval('#links .link-row', (rows) => rows.map((row) => ({
@@ -149,10 +150,10 @@ const linkDetail = await page.$$eval('#links .link-row', (rows) => rows.map((row
   flow: Number(row.querySelector('.link-flow-value')?.textContent?.trim() ?? 'NaN'),
 })));
 const linksOk = linkRows === linkConfigCount && linkDetail.every((l) => Number.isFinite(l.flow) && l.flow >= 0 && l.flow <= 100 && l.endpoints.length > 0);
-// 地图场景：六个节点标记就位，每个节点带本地规则生成的确定性反馈文案。
+// 地图场景：配置节点标记就位，每个节点带本地规则生成的确定性反馈文案（存入 dataset.feedback）。
 const mapNodeCount = await page.locator('.map-node').count();
-const mapFeedback = await page.$$eval('.map-node .node-feedback', (els) => els.map((el) => el.textContent.trim()));
-const mapOk = mapNodeCount === 6 && mapFeedback.length === 6 && mapFeedback.every((text) => text.length > 0);
+const mapFeedback = await page.$$eval('.map-node', (els) => els.map((el) => el.dataset.feedback ?? ''));
+const mapOk = mapNodeCount === nodeCountCfg && mapFeedback.length === nodeCountCfg && mapFeedback.every((text) => text.length > 0);
 log(`T07 nodes-network: nodeCount=${nodeRows} nodeValues=${nodeValues.length} inRange=${nodesOk} links=${linkRows} linksConfig=${linkConfigCount} linksOk=${linksOk} mapNodes=${mapNodeCount} mapFeedback=${mapFeedback.length} mapOk=${mapOk}`);
 if (!nodesOk) fail(`T07 节点数值越界或非有限: ${JSON.stringify(nodeValues)}`);
 if (linkRows !== linkConfigCount) fail(`T07 链路条目数 ${linkRows} ≠ 配置 ${linkConfigCount}`);
@@ -207,7 +208,7 @@ if (!splitInfo.ok) fail('T09 _checkSplit 未返回分裂记录');
 if (splitInfo.strains !== 2) fail(`T09 分裂后菌株数 ${splitInfo.strains} ≠ 2`);
 if (strainEntries < 1) fail('T09 缺少 strain 类型日志记录');
 if (!splitInfo.shareSelfConsistent) fail(`T09 份额存在负值 / 越界 / 节点总和不自洽: ${JSON.stringify(splitInfo.shares)}`);
-if (shareRows !== 12) fail(`T09 份额行 ${shareRows} ≠ 12（2 株 × 6 节点）`);
+if (shareRows !== nodeCountCfg * 2) fail(`T09 份额行 ${shareRows} ≠ ${nodeCountCfg * 2}（2 株 × ${nodeCountCfg} 节点）`);
 
 // T10 打完整局：结局覆盖层、标题、标记 chips、分支数、结束阶段与路线统计
 while (await page.locator('.decision-card').first().count() > 0) {
@@ -366,12 +367,13 @@ await fPage.waitForSelector('.decision-card');
 await fPage.waitForTimeout(400);
 const mapSvg = await fPage.locator('#scene svg').count();
 const fallbackMapNodes = await fPage.locator('.map-node').count();
+const fallbackCfgCount = await fPage.evaluate(() => window.civEngine?.axesCfg?.nodes?.length ?? 0);
 const fallbackNote = await fPage.locator('.scene-fallback').count();
 const fallbackMetrics = await fPage.locator('#dashboard .metric').count();
 await fPage.screenshot({ path: `${OUT}/test-15-webgl-fallback.png` });
-log(`T15 webgl-fallback: mapSvg=${mapSvg} mapNodes=${fallbackMapNodes} fallbackNote=${fallbackNote} dashboardMetrics=${fallbackMetrics} errors=${fBucket.errors.length}`);
+log(`T15 webgl-fallback: mapSvg=${mapSvg} mapNodes=${fallbackMapNodes} fallbackCfg=${fallbackCfgCount} fallbackNote=${fallbackNote} dashboardMetrics=${fallbackMetrics} errors=${fBucket.errors.length}`);
 if (mapSvg < 1) fail('T15 无 WebGL 环境下地图 SVG 未渲染');
-if (fallbackMapNodes !== 6) fail(`T15 降级路径地图节点数 ${fallbackMapNodes} ≠ 6`);
+if (fallbackMapNodes !== fallbackCfgCount) fail(`T15 降级路径地图节点数 ${fallbackMapNodes} ≠ 配置 ${fallbackCfgCount}`);
 if (fallbackMetrics < 5) fail(`T15 降级后仪表盘指标渲染不全: ${fallbackMetrics}`);
 if (fBucket.errors.length > 0) fail(`T15 降级路径错误: ${JSON.stringify(fBucket.errors)}`);
 await fallback.close();
