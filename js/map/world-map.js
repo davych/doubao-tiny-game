@@ -2,8 +2,8 @@
 // 对外契约：构造函数接收容器，setState(state, palette, lineage) 接收引擎状态与谱系；
 // 本模块只负责呈现，不包含任何模拟逻辑。
 //
-// 地图边界说明：画面只绘制抽象大陆轮廓与经纬网格，不绘制任何国家边界；节点为虚构群落，
-// 经纬度仅作示意定位，不对应现实国家、地区或政治实体。
+// 地图边界说明：画面只绘制简化大陆轮廓与经纬网格，不绘制任何国家边界、岛屿归属线或国界；
+// 节点为中性区域示意定位，经纬度仅作位置参考，不对应现实疆域、领土主张或政治实体。
 import { describeNode, TONE_LABELS } from './feedback.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -48,20 +48,53 @@ const TONE_COLORS = {
 const LINK_ACTIVE_COLOR = '#5ec8c9';
 const LINK_IDLE_COLOR = '#5a6472';
 
-// 抽象大陆轮廓（仅粗粒度色块，不含国界；位置为示意范围）。
-const CONTINENTS = [
-  // 北美
-  { cx: 250, cy: 130, rx: 150, ry: 95 },
-  // 南美
-  { cx: 330, cy: 310, rx: 70, ry: 120 },
-  // 欧洲
-  { cx: 500, cy: 130, rx: 80, ry: 55 },
-  // 非洲
-  { cx: 530, cy: 265, rx: 85, ry: 110 },
-  // 亚洲
-  { cx: 730, cy: 150, rx: 190, ry: 110 },
-  // 大洋洲
-  { cx: 830, cy: 350, rx: 80, ry: 55 },
+// 简化大陆轮廓：低多边形经纬度环（[lon, lat]），仅勾勒大洲外形，不含任何国界、省界或岛屿主张。
+// 投影沿用等经纬度矩形；轮廓为示意级简化，保证大洲位置与比例可辨认即可。
+const CONTINENT_RINGS = [
+  {
+    id: 'north-america',
+    points: [
+      [-168, 66], [-150, 70], [-130, 71], [-105, 71], [-85, 68], [-68, 60], [-58, 52],
+      [-66, 45], [-75, 38], [-81, 30], [-90, 22], [-97, 17], [-88, 13], [-80, 9],
+      [-84, 15], [-92, 18], [-105, 23], [-115, 30], [-124, 39], [-128, 52], [-145, 59], [-160, 62],
+    ],
+  },
+  {
+    id: 'south-america',
+    points: [
+      [-79, 9], [-72, 11], [-61, 8], [-50, 2], [-42, -5], [-35, -10], [-39, -20],
+      [-48, -28], [-58, -38], [-66, -52], [-72, -54], [-74, -44], [-72, -30], [-78, -18], [-80, -6],
+    ],
+  },
+  {
+    id: 'africa',
+    points: [
+      [-17, 15], [-10, 28], [-5, 35], [10, 37], [25, 32], [33, 30], [43, 12], [51, 10],
+      [42, -12], [33, -26], [20, -35], [12, -30], [8, -15], [-5, 5], [-15, 5],
+    ],
+  },
+  {
+    id: 'europe',
+    points: [
+      [-10, 37], [-9, 43], [-2, 48], [5, 51], [12, 55], [18, 58], [15, 66], [24, 70],
+      [30, 62], [38, 56], [30, 45], [20, 40], [10, 38], [0, 38],
+    ],
+  },
+  {
+    id: 'asia',
+    points: [
+      [30, 58], [45, 66], [70, 72], [100, 72], [135, 68], [160, 62], [170, 55], [155, 45],
+      [140, 38], [122, 30], [110, 20], [105, 10], [96, 14], [88, 22], [80, 8], [72, 20],
+      [60, 25], [52, 22], [45, 30], [35, 38], [30, 45],
+    ],
+  },
+  {
+    id: 'oceania',
+    points: [
+      [113, -22], [122, -17], [135, -12], [146, -18], [153, -28], [148, -38],
+      [135, -35], [122, -33], [114, -30],
+    ],
+  },
 ];
 
 function project(lon, lat) {
@@ -69,6 +102,14 @@ function project(lon, lat) {
     x: ((lon + 180) / 360) * W,
     y: ((90 - lat) / 180) * H,
   };
+}
+
+/** 将经纬度环转换为 SVG 闭合多边形路径。 */
+function ringToPath(points) {
+  const pts = points.map(([lon, lat]) => project(lon, lat));
+  const head = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  const rest = pts.slice(1).map((p) => `L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  return `${head} ${rest} Z`;
 }
 
 function finiteNumber(value, fallback) {
@@ -109,7 +150,7 @@ export class WorldMap {
     this.svg = svg;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', '抽象世界地图示意：六个虚构群落节点及其链路');
+    svg.setAttribute('aria-label', '简化世界地图：六个区域节点及其链路示意');
     svg.classList.add('world-map');
 
     this._buildBase();
@@ -195,14 +236,12 @@ export class WorldMap {
     this.svg.appendChild(grid);
 
     this.landGroup = this._createGroup('map-land');
-    for (const continent of CONTINENTS) {
-      const ellipse = document.createElementNS(SVG_NS, 'ellipse');
-      ellipse.setAttribute('cx', continent.cx);
-      ellipse.setAttribute('cy', continent.cy);
-      ellipse.setAttribute('rx', continent.rx);
-      ellipse.setAttribute('ry', continent.ry);
-      ellipse.classList.add('land-blob');
-      this.landGroup.appendChild(ellipse);
+    for (const continent of CONTINENT_RINGS) {
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', ringToPath(continent.points));
+      path.setAttribute('data-continent', continent.id);
+      path.classList.add('land-mass');
+      this.landGroup.appendChild(path);
     }
     this.svg.appendChild(this.landGroup);
   }
@@ -250,8 +289,8 @@ export class WorldMap {
     const phaseAtmos = PHASE_ATMOS[this.target.phase] ?? PHASE_ATMOS.latent;
     const paletteBg = PALETTE_BG[this.target.palette] ?? null;
     this.ocean.setAttribute('fill', paletteBg ?? phaseAtmos.bg);
-    const landColor = paletteBg ? phaseAtmos.land : phaseAtmos.land;
-    this.landGroup.querySelectorAll('.land-blob').forEach((blob) => blob.setAttribute('fill', landColor));
+    const landColor = phaseAtmos.land;
+    this.landGroup.querySelectorAll('.land-mass').forEach((mass) => mass.setAttribute('fill', landColor));
   }
 
   _geoOf(nodeId) {

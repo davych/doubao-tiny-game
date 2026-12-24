@@ -83,32 +83,32 @@
   "nodes": [
     {
       "id": "n1",
-      "label": "群落甲",
+      "label": "北美区域",
       "start": { "penetration": 22, "openness": 52, "resistance": 38 }
     },
     {
       "id": "n2",
-      "label": "群落乙",
+      "label": "南美区域",
       "start": { "penetration": 18, "openness": 46, "resistance": 44 }
     },
     {
       "id": "n3",
-      "label": "群落丙",
+      "label": "非洲区域",
       "start": { "penetration": 25, "openness": 58, "resistance": 32 }
     },
     {
       "id": "n4",
-      "label": "群落丁",
+      "label": "欧洲区域",
       "start": { "penetration": 15, "openness": 40, "resistance": 50 }
     },
     {
       "id": "n5",
-      "label": "群落戊",
+      "label": "东亚区域",
       "start": { "penetration": 20, "openness": 50, "resistance": 40 }
     },
     {
       "id": "n6",
-      "label": "群落己",
+      "label": "澳新区域",
       "start": { "penetration": 17, "openness": 44, "resistance": 46 }
     }
   ],

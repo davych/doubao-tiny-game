@@ -1,18 +1,18 @@
 T01 first-load: overlay=visible errors=0 failed=0
-T02 start-game: turn=1 / 8 seed=971421363 cards=12 traits=4 nodes=6 lineage=1 banner=true
+T02 start-game: turn=1 / 8 seed=861786398 cards=12 traits=4 nodes=6 lineage=1 banner=true
 T03 decision-click: decisionEntries=1 stateChanged=true routeBadges=12
 T04 rule-settle-log: ruleEntries=2 chips=12
-T05 event-entry: eventEntries=1 chips=8 category=传播 chained=0 chainParent=0 turnsPlayed=1 info={"chained":null}
-T06 traits-panel: values=[39,27,33,32] inRange=true
+T05 event-entry: eventEntries=1 chips=8 category=机会 chained=0 chainParent=0 turnsPlayed=1 info={"chained":null}
+T06 traits-panel: values=[39,29,30,34] inRange=true
 T07 nodes-network: nodeCount=6 nodeValues=18 inRange=true links=9 linksConfig=9 linksOk=true mapNodes=6 mapFeedback=6 mapOk=true
 T08 lineage-preset: info=当前：初代谱系 · 分支数 1 strainCards=1
 T09 strain-split: ok=true strains=2 strainEntries=1 splitChips=1 shareRows=12 shareSelfConsistent=true record=strain_2
-T10 ending-markers: ending=平稳中庸 markerChips=10 statCells=5 meta=结束阶段：对抗 · 分支数 2对抗splitspreadDominantresilientPersistconfrontationPressure拓展 ×3固守 ×2应变 ×1融合 ×2潜行 ×1
+T10 ending-markers: ending=平稳中庸 markerChips=9 statCells=5 meta=结束阶段：潜伏 · 分支数 2潜伏splitspreadDominantresilientPersist拓展 ×3固守 ×2应变 ×1融合 ×2潜行 ×1
 T11 restart-history: endingHistoryRows=1 startHistoryRows=1
-T12 boundary-clamp: dashboard=["100","64","43","83","100","67"] inRange=true traitsOk=true nodesOk=true
-T13 extreme-combination: cardsPlayed=12 appAlive=1 errors=0
+T12 boundary-clamp: dashboard=["100","98","45","100","53","69"] inRange=true traitsOk=true nodesOk=true
+T13 extreme-combination: cardsPlayed=11 appAlive=1 errors=0
 T16 phase-banner: {"phase":"latent","label":"潜伏","desc":"扩散尚浅、结构平稳，往来与认同都处于积累初期。","chipColor":"rgb(143, 163, 199)","bannerBorder":"rgb(143, 163, 199)"} bannerOk=true
-T17 pending-list: {"ok":true,"rowCount":1,"due":"第 4 回合","event":"ev_spread_word","parent":"父 ev_spread_routes"} pendingOk=true
+T17 pending-list: {"ok":true,"rowCount":1,"due":"第 3 回合","event":"ev_spread_word","parent":"父 ev_spread_routes"} pendingOk=true
 T18 history-chart: {"hasSvg":true,"polylines":5,"paths":0,"historyLen":2} chartOk=true
 T14 narrow-layout: width=420 scrollWidth=420 clientWidth=420 panels=7 noOverflow=true errors=0
 T15 webgl-fallback: mapSvg=1 mapNodes=6 fallbackNote=0 dashboardMetrics=6 errors=0

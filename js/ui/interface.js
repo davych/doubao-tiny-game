@@ -360,7 +360,7 @@ export class Interface {
     if (list.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'pending-empty';
-      empty.textContent = '暂无群落节点。';
+      empty.textContent = '暂无区域节点。';
       container.appendChild(empty);
       return;
     }

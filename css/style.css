@@ -176,7 +176,10 @@ body {
 /* ---------- 世界地图 ---------- */
 .map-ocean { fill: #10151f; }
 .grid-line { stroke: rgba(148, 184, 214, 0.12); stroke-width: 1; }
-.land-blob { fill: #22303f; opacity: 0.85; }
+.land-mass {
+  fill: #22303f; opacity: 0.85;
+  stroke: rgba(148, 184, 214, 0.18); stroke-width: 1; stroke-linejoin: round;
+}
 
 .map-link { fill: none; stroke-linecap: round; }
 
