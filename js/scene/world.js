@@ -1,6 +1,8 @@
 // 程序化 3D 沙盘场景（Three.js，无外部模型 / 贴图，全部几何与粒子由代码生成）。
 // 场景外观由五轴状态驱动：繁荣 → 建筑与植被；凝聚 → 纽带与中心纪念物；
 // 稳定 → 建筑色调与抖动；韧性 → 护盾环；紧张 → 余烬粒子与氛围色温。
+// 扩展：环形群落节点（体量随渗透度、双色帽表达菌株份额）、链路线段（亮度随流动强度）、
+// 阶段氛围底色与雾色；字段缺失时按默认值降级，不抛错。
 import * as THREE from '../../vendor/three.module.js';
 
 const PALETTES = {
@@ -12,11 +14,31 @@ const PALETTES = {
   neutral: { bg: '#10151f', fog: '#161d29', light: '#e8eef7' },
 };
 
+// 阶段氛围：底色 / 雾色 / 灯光倾向；结局调色板仍会在此基础上覆盖。
+const PHASE_ATMOS = {
+  latent: { bg: '#161d29', fog: '#1d2635', light: '#cfe4ff' },
+  spread: { bg: '#241a0e', fog: '#2b1f12', light: '#ffe0b0' },
+  confrontation: { bg: '#220f14', fog: '#2b1318', light: '#ffb0a0' },
+  mature: { bg: '#0d1a12', fog: '#12241a', light: '#c8f0cf' },
+  decline: { bg: '#171719', fog: '#1f1f22', light: '#d8d8dc' },
+};
+
+const STRAIN_COLORS = ['#b48cf2', '#6db7f5'];
+const LINK_ACTIVE_COLOR = '#5ec8c9';
+const LINK_IDLE_COLOR = '#5a6472';
+
 const BUILDING_SLOTS = [
   [-2.6, -1.4], [-1.2, -2.4], [0.4, -2.6], [2.0, -1.8],
   [2.6, -0.2], [1.8, 1.4], [0.2, 2.2], [-1.6, 2.0],
   [-2.8, 0.6], [-0.6, 0.4], [1.0, 0.2], [-2.0, -0.4],
 ];
+
+const NODE_RING_RADIUS = 4.9;
+
+function safeNumber(value, fallback) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
 
 export class ThreeWorld {
   /** @param {HTMLElement} container 画布挂载容器 */
@@ -55,10 +77,19 @@ export class ThreeWorld {
     this._initLights();
     this._initIsland();
     this._initCity();
+    this._initNetwork();
     this._initParticles();
 
-    this.target = { p: 0.5, c: 0.5, s: 0.5, r: 0.5, t: 0.5, re: 0.3, spread: 0.3, palette: 'neutral' };
-    this.current = { ...this.target };
+    this.target = {
+      p: 0.5, c: 0.5, s: 0.5, r: 0.5, t: 0.5, re: 0.3, spread: 0.3,
+      palette: 'neutral', phase: 'latent',
+      nodes: [], links: [],
+    };
+    this.current = {
+      p: 0.5, c: 0.5, s: 0.5, r: 0.5, t: 0.5, re: 0.3, spread: 0.3,
+      phase: 'latent',
+      nodes: [], links: [],
+    };
     this.paletteColor = new THREE.Color(PALETTES.neutral.bg);
     this.fogColor = new THREE.Color(PALETTES.neutral.fog);
 
@@ -221,6 +252,93 @@ export class ThreeWorld {
     }
   }
 
+  /** 环形群落节点 + 链路线段；与城市建筑分层摆放，避免穿插。 */
+  _initNetwork() {
+    this.network = new THREE.Group();
+    this.island.add(this.network);
+
+    this.nodeMarkers = [];
+    const bodyLow = new THREE.Color('#3d4a5e');
+    const bodyHigh = new THREE.Color('#f5a851');
+
+    for (let i = 0; i < 6; i += 1) {
+      const angle = (i / 6) * Math.PI * 2 + Math.PI / 6;
+      const x = Math.cos(angle) * NODE_RING_RADIUS;
+      const z = Math.sin(angle) * NODE_RING_RADIUS;
+
+      const group = new THREE.Group();
+      group.position.set(x, 0, z);
+
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: bodyLow.clone(),
+        roughness: 0.6,
+        emissive: '#1a1408',
+        emissiveIntensity: 0.25,
+      });
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.34, 18, 14), bodyMat);
+      body.position.y = 0.85;
+      body.castShadow = true;
+      group.add(body);
+
+      // 菌株份额双色帽：下层株 0，上层株 1；单株时仅显示下层。
+      const capGroup = new THREE.Group();
+      capGroup.position.y = 1.32;
+      const cap0Mat = new THREE.MeshStandardMaterial({ color: STRAIN_COLORS[0], roughness: 0.55 });
+      const cap1Mat = new THREE.MeshStandardMaterial({ color: STRAIN_COLORS[1], roughness: 0.55 });
+      const cap0 = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.1, 12), cap0Mat);
+      const cap1 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.1, 12), cap1Mat);
+      cap1.position.y = 0.1;
+      capGroup.add(cap0, cap1);
+      group.add(capGroup);
+
+      this.network.add(group);
+      this.nodeMarkers.push({ group, body, bodyMat, bodyLow, bodyHigh, cap0, cap1, cap0Mat, cap1Mat, x, z });
+    }
+
+    // 链路：每条独立 Line，便于按 flow 调透明度与颜色。
+    this.linkLines = [];
+  }
+
+  _buildLinkLines(links) {
+    // 清理旧线段
+    for (const entry of this.linkLines) {
+      this.network.remove(entry.line);
+      entry.line.geometry.dispose();
+      entry.line.material.dispose();
+    }
+    this.linkLines = [];
+
+    const nodeByIndex = this.nodeMarkers;
+    const nodePos = (nodeId) => {
+      const idx = this._nodeIndexById?.(nodeId);
+      return idx === undefined ? null : nodeByIndex[idx];
+    };
+
+    for (const link of links ?? []) {
+      const a = nodePos(link.from);
+      const b = nodePos(link.to);
+      if (!a || !b) continue;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute([
+        a.x, 0.95, a.z,
+        b.x, 0.95, b.z,
+      ], 3));
+      const mat = new THREE.LineBasicMaterial({
+        color: LINK_ACTIVE_COLOR, transparent: true, opacity: 0.4,
+      });
+      const line = new THREE.Line(geo, mat);
+      this.network.add(line);
+      this.linkLines.push({ line, mat, from: link.from, to: link.to });
+    }
+  }
+
+  _nodeIndexById(nodeId) {
+    // 节点顺序与 state.nodes 数组顺序一致；id 兜底按位置索引。
+    if (!this._idToIndex) this._idToIndex = new Map();
+    if (this._idToIndex.has(nodeId)) return this._idToIndex.get(nodeId);
+    return undefined;
+  }
+
   _makePoints(count, color, size, opacity) {
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i += 1) {
@@ -246,8 +364,12 @@ export class ThreeWorld {
     this.motes = this._makePoints(120, '#a8e6a1', 0.07, 0);
   }
 
-  /** @param {object} state 引擎状态；新增 traits / nodes 字段缺失时按默认值降级，不崩溃 */
-  setState(state, palette) {
+  /**
+   * @param {object} state 引擎状态；新增 traits / nodes / links / phase / lineage 字段缺失时按默认值降级，不崩溃
+   * @param {string} [palette] 结局调色板 id
+   * @param {object} [lineage] 谱系（菌株份额）；可选
+   */
+  setState(state, palette, lineage) {
     if (this.fallback) return;
     const s = state ?? {};
     this.target.p = (s.prosperity ?? 50) / 100;
@@ -257,12 +379,37 @@ export class ThreeWorld {
     this.target.t = (s.tension ?? 50) / 100;
     this.target.re = (s.reach ?? 30) / 100;
     this.target.spread = (s.traits?.spread ?? 30) / 100;
+    this.target.phase = s.phase ?? 'latent';
     if (palette && PALETTES[palette]) this.target.palette = palette;
+
+    // 节点：渗透度 + 菌株份额
+    const nodes = Array.isArray(s.nodes) ? s.nodes : [];
+    const strains = Array.isArray(lineage?.strains) ? lineage.strains : [];
+    this._idToIndex = new Map(nodes.map((n, i) => [n.id, i]));
+    this.target.nodes = nodes.map((node, i) => {
+      const penetration = safeNumber(node.penetration, 20) / 100;
+      const shares = strains.map((strain) => safeNumber(strain.shares?.[node.id], 0) / 100);
+      return { index: i, penetration, share0: shares[0] ?? 1, share1: shares[1] ?? 0 };
+    });
+
+    // 链路：激活状态与流动强度
+    const links = Array.isArray(s.links) ? s.links : [];
+    this.target.links = links.map((link) => ({
+      active: !!link.active,
+      flow: safeNumber(link.flow, 0) / 100,
+    }));
+
+    // 链路几何仅在端点集合变化时重建；状态更新只改材质。
+    const linkKey = links.map((l) => `${l.from}:${l.to}`).join('|');
+    if (linkKey !== this._linkKey) {
+      this._linkKey = linkKey;
+      this._buildLinkLines(links);
+    }
   }
 
   _applyState(dt) {
     const k = 1 - Math.exp(-dt * 3.2);
-    for (const key of ['p', 'c', 's', 'r', 't', 're', 'spread']) {
+    for (const key of ['p', 'c', 's', 'r', 't', 're', 'spread', 'phase']) {
       this.current[key] += (this.target[key] - this.current[key]) * k;
     }
     const { p, c, s, r, t, re } = this.current;
@@ -291,16 +438,27 @@ export class ThreeWorld {
     const treeCount = Math.round(3 + (p * 0.5 + c * 0.5) * (this.trees.length - 3));
     this.trees.forEach((tree, i) => { tree.visible = i < treeCount; });
 
+    // 节点网络：体量 / 颜色随渗透度；双色帽表达份额
+    this._applyNodes(k);
+    this._applyLinks(k);
+
     // 粒子氛围
     this.embers.material.opacity = t * 0.9;
     this.embers.visible = this.embers.material.opacity > 0.05;
     this.motes.material.opacity = p * 0.7;
     this.motes.visible = this.motes.material.opacity > 0.05;
 
-    // 色温与雾：紧张度推向暗红，再叠加结局调色板
+    // 色温与雾：阶段氛围为基底，紧张度推向暗红，再叠加结局调色板
+    const phaseAtmos = PHASE_ATMOS[this.target.phase] ?? PHASE_ATMOS.latent;
     const palette = PALETTES[this.target.palette] ?? PALETTES.neutral;
-    this.paletteColor.lerp(new THREE.Color(palette.bg), k);
-    this.fogColor.lerp(new THREE.Color(palette.fog), k);
+    const baseBg = new THREE.Color(palette.bg);
+    const baseFog = new THREE.Color(palette.fog);
+    if (!this.target.palette || this.target.palette === 'neutral') {
+      baseBg.lerp(new THREE.Color(phaseAtmos.bg), 0.65);
+      baseFog.lerp(new THREE.Color(phaseAtmos.fog), 0.65);
+    }
+    this.paletteColor.lerp(baseBg, k);
+    this.fogColor.lerp(baseFog, k);
     const tensionTint = new THREE.Color('#2a1418');
     const bg = this.paletteColor.clone().lerp(tensionTint, t * 0.35);
     const fog = this.fogColor.clone().lerp(tensionTint, t * 0.35);
@@ -310,6 +468,51 @@ export class ThreeWorld {
 
     // 不稳定时的轻微抖动
     this.shake = (1 - s) * 0.12;
+  }
+
+  _applyNodes(k) {
+    const targetNodes = this.target.nodes ?? [];
+    this.nodeMarkers.forEach((marker, i) => {
+      const target = targetNodes[i];
+      const current = this.current.nodes[i] ?? { penetration: 0.2, share0: 1, share1: 0 };
+      if (target) {
+        current.penetration += (target.penetration - current.penetration) * k;
+        current.share0 += (target.share0 - current.share0) * k;
+        current.share1 += (target.share1 - current.share1) * k;
+      }
+      this.current.nodes[i] = current;
+
+      const pen = current.penetration;
+      const scale = 0.7 + pen * 0.7;
+      marker.body.scale.setScalar(scale);
+      marker.bodyMat.color.lerpColors(marker.bodyLow, marker.bodyHigh, pen);
+
+      const share0 = Math.max(0, Math.min(1, current.share0));
+      const share1 = Math.max(0, Math.min(1, current.share1));
+      marker.cap0.scale.y = Math.max(0.05, share0);
+      marker.cap1.scale.y = Math.max(0.05, share1);
+      marker.cap1.visible = share1 > 0.03;
+      marker.cap0.visible = share0 > 0.03;
+    });
+  }
+
+  _applyLinks(k) {
+    const targetLinks = this.target.links ?? [];
+    this.linkLines.forEach((entry, i) => {
+      const target = targetLinks[i];
+      const current = this.current.links[i] ?? { active: false, flow: 0 };
+      if (target) {
+        current.flow += (target.flow - current.flow) * k;
+        current.active = target.active;
+      }
+      this.current.links[i] = current;
+
+      const flow = current.flow;
+      const opacity = current.active ? 0.18 + flow * 0.72 : 0.1;
+      entry.mat.opacity = opacity;
+      entry.mat.color.set(current.active ? LINK_ACTIVE_COLOR : LINK_IDLE_COLOR);
+      entry.line.visible = opacity > 0.04;
+    });
   }
 
   _updateCamera(dt) {

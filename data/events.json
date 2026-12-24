@@ -16,7 +16,8 @@
       },
       "effects": { "prosperity": 6, "stability": -4 },
       "traitEffects": { "spread": 4, "concealment": -2 },
-      "nodeEffects": { "n1": { "penetration": 6, "openness": 3 } }
+      "nodeEffects": { "n1": { "penetration": 6, "openness": 3 } },
+      "followup": { "eventId": "ev_spread_word", "delayTurns": 1 }
     },
     {
       "id": "ev_spread_word",
@@ -46,7 +47,8 @@
       "conditions": {
         "minTurn": 3,
         "maxTurn": 8,
-        "traits": { "spread": { "min": 40 } }
+        "traits": { "spread": { "min": 40 } },
+        "phase": ["spread", "mature"]
       },
       "effects": { "prosperity": 4, "cohesion": -2 },
       "traitEffects": { "spread": 5, "concealment": 1 },
@@ -84,7 +86,8 @@
       },
       "effects": { "resilience": 4, "cohesion": -3 },
       "traitEffects": { "adaptability": 5, "spread": -2 },
-      "nodeEffects": { "n4": { "openness": 4 } }
+      "nodeEffects": { "n4": { "openness": 4 } },
+      "followup": { "eventId": "ev_mut_diverge", "delayTurns": 2 }
     },
     {
       "id": "ev_mut_diverge",
@@ -148,7 +151,8 @@
       },
       "effects": { "resilience": 5, "tension": 4, "cohesion": -3 },
       "traitEffects": { "concealment": 4, "severity": -2 },
-      "nodeEffects": { "n4": { "resistance": 5, "openness": -3 } }
+      "nodeEffects": { "n4": { "resistance": 5, "openness": -3 } },
+      "followup": { "eventId": "ev_counter_hold", "delayTurns": 2 }
     },
     {
       "id": "ev_counter_guard",
@@ -174,7 +178,8 @@
       "conditions": {
         "minTurn": 3,
         "maxTurn": 8,
-        "traits": { "concealment": { "min": 35 } }
+        "traits": { "concealment": { "min": 35 } },
+        "strains": { "count": { "min": 1 } }
       },
       "effects": { "resilience": 4, "cohesion": -2 },
       "traitEffects": { "concealment": 5, "spread": -3 },
@@ -205,7 +210,11 @@
       "tag": "trade",
       "weight": 3,
       "reach": 2,
-      "conditions": { "minTurn": 1, "maxTurn": 4 },
+      "conditions": {
+        "minTurn": 1,
+        "maxTurn": 4,
+        "nodes": { "n3": { "penetration": { "min": 10 } } }
+      },
       "effects": { "prosperity": 6, "cohesion": 2, "tension": -3 },
       "traitEffects": { "severity": -2 },
       "nodeEffects": { "n3": { "penetration": 3 } }
@@ -225,7 +234,8 @@
       },
       "effects": { "prosperity": -6, "resilience": 3, "tension": 4 },
       "traitEffects": { "severity": 4 },
-      "nodeEffects": { "n4": { "resistance": 3, "openness": -2 } }
+      "nodeEffects": { "n4": { "resistance": 3, "openness": -2 } },
+      "followup": { "eventId": "ev_env_outer", "delayTurns": 2 }
     },
     {
       "id": "ev_env_season",

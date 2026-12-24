@@ -1,11 +1,16 @@
-seed=1 ending=e_common turn=9 finite=true reach=50 strains=1
-seed=2 ending=e_common turn=9 finite=true reach=67 strains=1
-seed=3 ending=e_balanced turn=9 finite=true reach=52 strains=1
-seed=4 ending=e_balanced turn=9 finite=true reach=49 strains=1
-seed=5 ending=e_balanced turn=9 finite=true reach=70 strains=1
-同 seed 复现断言通过（含 lineage / history / events）
+seed=1 ending=e_balanced turn=9 finite=true reach=54 strains=1 phases=latent>latent>latent>latent>latent>confrontation>confrontation>confrontation
+seed=2 ending=e_balanced turn=9 finite=true reach=82 strains=1 phases=latent>latent>latent>latent>latent>latent>confrontation>confrontation
+seed=3 ending=e_common turn=9 finite=true reach=65 strains=1 phases=latent>latent>latent>latent>latent>latent>confrontation>confrontation
+seed=4 ending=e_balanced turn=9 finite=true reach=54 strains=1 phases=latent>latent>mature>mature>mature>mature>confrontation>confrontation
+seed=5 ending=e_balanced turn=9 finite=true reach=58 strains=1 phases=latent>latent>confrontation>confrontation>confrontation>confrontation>confrontation>confrontation
+同 seed 复现断言通过（含 lineage shares / links / history / pendingEvents）
 事件触发断言通过
+阶段判定与转移断言通过（出现阶段: latent,confrontation,mature / 探针 confrontation）
+决策路线断言通过（route=expansion）
 事件条件门控断言通过
-谱系分裂断言通过（菌株数=2，strain 记录存在，history 含 strainId）
+谱系分裂与份额断言通过（菌株数=2，strain 记录存在，history 含 strainId，份额合法）
+链路快照断言通过
+链式事件条件跳过断言通过
+链式事件结算断言通过（chainParent 与 chained 标记存在）
 结局条件断言通过
-smoke test passed
+smoke test passed（43 条断言）

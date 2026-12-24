@@ -19,7 +19,7 @@
 <body>
   <div class="card">
     <h1>边界钳制审查：0–100 上限 / 下限</h1>
-    <p>审查脚本直接构造引擎，先把五轴压到 0 后施加大额正向效果，再压到 100 后施加大额负向效果；所有数值必须保持在 0–100，扩散度同样钳制在 0–100。</p>
+    <p>审查脚本直接构造引擎，先把五轴压到 0 后施加大额正向效果，再压到 100 后施加大额负向效果；所有数值必须保持在 0–100，扩散度同样钳制在 0–100。分裂后逐节点校验两株菌株份额 0–100、无负值且节点份额总和 ≤100。</p>
     <table>
       <thead>
         <tr><th>检查项</th><th>操作前</th><th>施加效果</th><th>结果值</th><th>期望</th><th>结论</th></tr>
@@ -81,12 +81,35 @@
       }
     }
 
+    // 菌株份额钳制：强制分裂后逐节点校验两株份额 0–100、无负值、节点份额总和 ≤100
+    engine.turn = 2;
+    engine.state.traits.adaptability = 90;
+    engine.lineage.strains[0].traits.adaptability = 90;
+    const splitRecord = engine._checkSplit();
+    if (splitRecord) {
+      engine._competeShares();
+      for (const node of engine.state.nodes) {
+        const shares = engine.lineage.strains.map((strain) => strain.shares[node.id] ?? 0);
+        const sum = shares.reduce((a, b) => a + b, 0);
+        const ok = shares.every((v) => Number.isFinite(v) && v >= 0 && v <= 100) && sum >= 0 && sum <= 100;
+        rows.push({
+          item: `${node.label} 菌株份额（两株）`,
+          before: shares.join(' / '),
+          delta: '竞争后',
+          actual: sum,
+          expected: '各 0–100，合计 ≤100',
+          shareOk: ok,
+        });
+      }
+    }
+
     const tbody = document.getElementById('boundary-rows');
     tbody.innerHTML = rows.map((row) => {
-      const pass = row.actual === row.expected;
+      const pass = row.shareOk !== undefined ? row.shareOk : row.actual === row.expected;
+      const actualText = row.shareOk !== undefined ? `${row.before}（合计 ${row.actual}）` : row.actual;
       return `<tr>
         <td>${row.item}</td><td>${row.before}</td><td>${row.delta}</td>
-        <td>${row.actual}</td><td>${row.expected}</td>
+        <td>${actualText}</td><td>${row.expected}</td>
         <td class="${pass ? 'pass' : ''}">${pass ? '通过' : '失败'}</td>
       </tr>`;
     }).join('');

@@ -8,6 +8,7 @@
   --danger: #ef6f6f;
   --good: #7bd88f;
   --radius: 14px;
+  --column-w: 300px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,7 +29,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 22px;
+  padding: 12px 22px;
   border-bottom: 1px solid var(--panel-border);
   background: rgba(12, 16, 23, 0.9);
   z-index: 5;
@@ -48,8 +49,38 @@ body {
 .meta { display: flex; gap: 18px; font-size: 13px; color: var(--text-dim); }
 .meta-item span { color: var(--text); font-weight: 600; margin-left: 4px; }
 
-/* ---------- 主布局 ---------- */
+/* ---------- 阶段横幅 ---------- */
+.phase-banner {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--panel-border);
+  background: rgba(19, 25, 35, 0.7);
+  transition: background-color 0.4s ease;
+}
+
+.phase-chip {
+  flex-shrink: 0;
+  font-size: 12px; font-weight: 600; letter-spacing: 1px;
+  padding: 5px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1); color: var(--text);
+  border: 1px solid var(--panel-border);
+}
+
+.phase-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.phase-label { font-size: 14px; font-weight: 600; }
+.phase-desc { font-size: 12px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- 主布局：左栏 · 场景 · 右栏 ---------- */
 #layout { display: flex; flex: 1; min-height: 0; }
+
+.column {
+  width: var(--column-w); flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 14px; overflow-y: auto;
+}
+
+#left-column { border-right: 1px solid var(--panel-border); }
+#right-column { border-left: 1px solid var(--panel-border); }
 
 #scene-wrap {
   position: relative; flex: 1; min-width: 0;
@@ -71,13 +102,6 @@ body {
   padding: 6px 12px; border-radius: 10px; pointer-events: none;
 }
 
-#sidebar {
-  width: 370px; flex-shrink: 0;
-  display: flex; flex-direction: column; gap: 14px;
-  padding: 16px; border-left: 1px solid var(--panel-border);
-  overflow-y: auto;
-}
-
 .panel {
   background: var(--panel);
   border: 1px solid var(--panel-border);
@@ -90,10 +114,18 @@ body {
   letter-spacing: 2px; margin-bottom: 12px; text-transform: uppercase;
 }
 
-/* ---------- 决策卡 ---------- */
-.decision-list { display: flex; flex-direction: column; gap: 10px; }
+/* ---------- 底部手牌区 ---------- */
+#hand-panel {
+  border-top: 1px solid var(--panel-border);
+  background: rgba(12, 16, 23, 0.9);
+  padding: 12px 22px 16px;
+  max-height: 210px; overflow-y: auto;
+}
+
+.decision-list { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px; }
 
 .decision-card {
+  flex: 1 1 260px; min-width: 240px;
   border: 1px solid var(--panel-border);
   border-radius: 12px; padding: 12px 14px;
   background: rgba(255, 255, 255, 0.04);
@@ -107,6 +139,10 @@ body {
 .decision-card h3 { font-size: 15px; margin-bottom: 6px; }
 .decision-card .flavor { font-size: 12.5px; color: var(--text-dim); line-height: 1.6; margin-bottom: 8px; }
 
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.card-head h3 { margin-bottom: 0; }
+
+/* ---------- 徽章 / chips ---------- */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
   font-size: 11.5px; padding: 3px 9px; border-radius: 999px;
@@ -116,6 +152,17 @@ body {
 .chip.neg { color: var(--danger); background: rgba(239, 111, 111, 0.14); }
 .chip.tag { color: #b48cf2; background: rgba(180, 140, 242, 0.14); }
 .chip.reach { color: #5ec8c9; background: rgba(94, 200, 201, 0.14); }
+.chip.trait { background: rgba(245, 168, 81, 0.12); }
+.chip.node { background: rgba(109, 183, 245, 0.12); }
+.chip.strain { color: #b48cf2; background: rgba(180, 140, 242, 0.16); }
+
+.route-chip {
+  font-size: 11.5px; font-weight: 600;
+  padding: 3px 10px; border-radius: 999px; color: #14100a;
+  flex-shrink: 0;
+}
+
+.chain-chip { color: #ffb86b; background: rgba(255, 184, 107, 0.16); }
 
 /* ---------- 仪表盘 ---------- */
 .metric { margin-bottom: 12px; }
@@ -132,8 +179,19 @@ body {
   width: 50%; transition: width 0.45s ease, background-color 0.45s ease;
 }
 
+.reach-metric { margin-top: 4px; }
+.reach-metric .bar-fill { background-color: #5ec8c9; }
+
+/* ---------- 历史曲线 SVG ---------- */
+.history-chart { width: 100%; min-height: 150px; }
+.history-chart svg { display: block; width: 100%; height: auto; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.chart-legend .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-dim); }
+.chart-legend .legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
+.chart-empty { font-size: 12.5px; color: var(--text-dim); padding: 18px 0; text-align: center; }
+
 /* ---------- 日志 ---------- */
-.log { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.log { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
 
 .log-entry {
   border-left: 2px solid rgba(255, 255, 255, 0.15);
@@ -143,11 +201,60 @@ body {
 .log-entry.rule { border-left-color: #6db7f5; }
 .log-entry.event { border-left-color: #f5a851; }
 .log-entry.strain { border-left-color: #b48cf2; }
-.reach-metric { margin-top: 4px; }
-.reach-metric .bar-fill { background-color: #5ec8c9; }
 .log-entry .log-title { font-size: 13px; margin-bottom: 4px; display: flex; justify-content: space-between; gap: 8px; }
 .log-entry .log-flavor { font-size: 12px; color: var(--text-dim); line-height: 1.55; }
 .log-entry .chips { margin-top: 6px; }
+
+/* ---------- 节点网络 / 链路 ---------- */
+.node-row {
+  border: 1px solid var(--panel-border);
+  border-radius: 10px; padding: 8px 10px; margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.node-head { font-size: 12.5px; color: var(--text); margin-bottom: 6px; }
+.mini-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.mini-label { font-size: 11px; color: var(--text-dim); width: 34px; flex-shrink: 0; }
+.mini-bar .bar { flex: 1; }
+.mini-value { font-size: 11px; color: var(--text-dim); width: 26px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.link-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.link-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11.5px; color: var(--text-dim);
+  padding: 5px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.03);
+}
+.link-row.inactive { opacity: 0.45; }
+.link-endpoints { flex-shrink: 0; width: 118px; font-variant-numeric: tabular-nums; }
+.link-row .bar { flex: 1; height: 6px; }
+.link-flow-value { width: 30px; text-align: right; font-variant-numeric: tabular-nums; }
+.link-state { flex-shrink: 0; width: 34px; text-align: center; }
+
+/* ---------- 谱系 / 份额 ---------- */
+.lineage-info { font-size: 12.5px; color: var(--text); margin-bottom: 8px; }
+.strain-card {
+  border: 1px solid var(--panel-border); border-radius: 10px;
+  padding: 8px 10px; margin-bottom: 8px; background: rgba(255, 255, 255, 0.03);
+}
+.strain-card.current { border-color: rgba(180, 140, 242, 0.5); }
+.strain-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.strain-name { font-size: 12.5px; color: var(--text); }
+.strain-meta { font-size: 11px; color: var(--text-dim); margin-bottom: 6px; }
+.share-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.share-label { font-size: 11px; color: var(--text-dim); width: 56px; flex-shrink: 0; }
+.share-row .bar { flex: 1; height: 6px; }
+.share-value { width: 30px; text-align: right; font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+/* ---------- 待生效链式事件 ---------- */
+.pending-list { display: flex; flex-direction: column; gap: 6px; }
+.pending-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11.5px; color: var(--text-dim);
+  padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.03);
+}
+.pending-due { flex-shrink: 0; color: var(--text); font-variant-numeric: tabular-nums; }
+.pending-event { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pending-parent { flex-shrink: 0; font-size: 10.5px; color: #b48cf2; }
+.pending-empty { font-size: 12.5px; color: var(--text-dim); padding: 10px 0; }
 
 /* ---------- 覆盖层 ---------- */
 .overlay {
@@ -162,6 +269,7 @@ body {
   background: var(--panel); border: 1px solid var(--panel-border);
   border-radius: 18px; padding: 30px 32px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  max-height: 88vh; overflow-y: auto;
 }
 
 .overlay-card h2 { font-size: 24px; margin-bottom: 14px; }
@@ -196,6 +304,10 @@ body {
 .stat-cell .stat-label { font-size: 11.5px; color: var(--text-dim); }
 .stat-cell .stat-value { font-size: 18px; font-weight: 600; margin-top: 4px; }
 
+.ending-meta { margin: 14px 0 4px; }
+.ending-meta .chips { margin-top: 8px; }
+.ending-meta .lineage-info { margin-bottom: 6px; }
+
 /* ---------- 历史表 ---------- */
 .history-block { margin-top: 20px; }
 .history-block h3 { font-size: 13px; color: var(--text-dim); margin-bottom: 10px; letter-spacing: 1px; }
@@ -208,33 +320,27 @@ table.history th { color: var(--text-dim); font-weight: 500; }
 table.history td { font-variant-numeric: tabular-nums; }
 .history-empty { font-size: 12.5px; color: var(--text-dim); padding: 10px 0; }
 
-/* ---------- 特质条 / 节点网络 / 谱系 ---------- */
-.trait-row { margin-bottom: 10px; }
-.bar.mini { height: 6px; }
-
-.node-row {
-  border: 1px solid var(--panel-border);
-  border-radius: 10px; padding: 8px 10px; margin-bottom: 8px;
-  background: rgba(255, 255, 255, 0.03);
-}
-.node-head { font-size: 12.5px; color: var(--text); margin-bottom: 6px; }
-.mini-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
-.mini-label { font-size: 11px; color: var(--text-dim); width: 34px; flex-shrink: 0; }
-.mini-bar .bar { flex: 1; }
-.mini-value { font-size: 11px; color: var(--text-dim); width: 26px; text-align: right; font-variant-numeric: tabular-nums; }
-
-.chip.trait { background: rgba(245, 168, 81, 0.12); }
-.chip.node { background: rgba(109, 183, 245, 0.12); }
-.chip.strain { color: #b48cf2; background: rgba(180, 140, 242, 0.16); }
-
-.lineage-info { font-size: 12.5px; color: var(--text); margin-bottom: 8px; }
-.ending-meta { margin: 14px 0 4px; }
-.ending-meta .chips { margin-top: 8px; }
-
 /* ---------- 响应式 ---------- */
+@media (max-width: 1100px) {
+  :root { --column-w: 260px; }
+}
+
 @media (max-width: 960px) {
   body { overflow: auto; }
   #layout { flex-direction: column; }
-  #scene-wrap { height: 46vh; }
-  #sidebar { width: 100%; border-left: none; border-top: 1px solid var(--panel-border); }
+  #scene-wrap { height: 42vh; min-height: 280px; }
+  .column { width: 100%; border-left: none; border-right: none; }
+  #left-column { border-bottom: 1px solid var(--panel-border); }
+  #right-column { border-top: 1px solid var(--panel-border); }
+  .decision-list { flex-direction: column; }
+  .decision-card { min-width: 0; }
+}
+
+@media (max-width: 420px) {
+  #topbar { padding: 10px 14px; }
+  .meta { gap: 10px; font-size: 12px; }
+  .phase-banner { padding: 8px 14px; }
+  .column { padding: 10px; }
+  #hand-panel { padding: 10px 14px 12px; }
+  .ending-stats { grid-template-columns: repeat(3, 1fr); }
 }

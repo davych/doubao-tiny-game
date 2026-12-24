@@ -12,11 +12,38 @@ const { CivEngine } = await import(join(root, 'js/sim/engine.js'));
 const results = [];
 const report = (id, title, status, detail) => results.push({ id, title, status, detail });
 
-// B1. 钳制极端值（五轴 / reach / 特质 / 节点字段）
+function stateFinite(snap) {
+  const state = snap.state;
+  const axesOk = Object.entries(state)
+    .filter(([k]) => !['reach', 'traits', 'nodes', 'links', 'phase'].includes(k))
+    .every(([, v]) => Number.isFinite(v));
+  const reachOk = Number.isFinite(state.reach);
+  const traitsOk = Object.values(state.traits ?? {}).every((v) => Number.isFinite(v));
+  const nodesOk = (state.nodes ?? []).every((n) =>
+    Object.values(n).filter((v) => typeof v === 'number').every((v) => Number.isFinite(v)),
+  );
+  const linksOk = (state.links ?? []).every((l) => Number.isFinite(l.flow) && l.flow >= 0 && l.flow <= 100);
+  const sharesOk = snap.lineage.strains.every((strain) =>
+    Object.values(strain.shares ?? {}).every((v) => Number.isFinite(v) && v >= 0 && v <= 100),
+  );
+  const pendingOk = snap.pendingEvents.every((p) => Number.isFinite(p.dueTurn));
+  return axesOk && reachOk && traitsOk && nodesOk && linksOk && sharesOk && pendingOk;
+}
+
+function sharesSelfConsistent(snap) {
+  for (const node of snap.state.nodes ?? []) {
+    const nid = node.id;
+    const sum = snap.lineage.strains.reduce((acc, strain) => acc + (strain.shares[nid] ?? 0), 0);
+    if (sum < 0 || sum > 100) return false;
+  }
+  return true;
+}
+
+// B1. 钳制极端值（五轴 / reach / 特质 / 节点字段 / 份额 / 链路 flow）
 {
   const e = new CivEngine(config, 1);
   for (const axis of Object.keys(e.state)) {
-    if (axis !== 'reach' && axis !== 'traits' && axis !== 'nodes') e.state[axis] = -999;
+    if (!['reach', 'traits', 'nodes', 'links', 'phase'].includes(axis)) e.state[axis] = -999;
   }
   for (const tid of Object.keys(e.state.traits)) e.state.traits[tid] = -999;
   for (const node of e.state.nodes) {
@@ -24,7 +51,7 @@ const report = (id, title, status, detail) => results.push({ id, title, status, 
   }
   const zeroDelta = {};
   for (const axis of Object.keys(e.state)) {
-    if (axis !== 'reach' && axis !== 'traits' && axis !== 'nodes') zeroDelta[axis] = 0;
+    if (!['reach', 'traits', 'nodes', 'links', 'phase'].includes(axis)) zeroDelta[axis] = 0;
   }
   e.applyEffects(zeroDelta);
   e.applyEffects({ prosperity: 50, tension: 50 });
@@ -43,24 +70,27 @@ const report = (id, title, status, detail) => results.push({ id, title, status, 
   e.applyReach(-999);
 
   const axesOk = Object.entries(e.state)
-    .filter(([k]) => !['reach', 'traits', 'nodes'].includes(k))
+    .filter(([k]) => !['reach', 'traits', 'nodes', 'links', 'phase'].includes(k))
     .every(([, v]) => v >= 0 && v <= 100 && Number.isFinite(v));
   const reachOk = e.state.reach >= 0 && e.state.reach <= 100;
   const traitsOk = Object.values(e.state.traits).every((v) => v >= 0 && v <= 100 && Number.isFinite(v));
   const nodesOk = e.state.nodes.every((n) =>
     ['penetration', 'openness', 'resistance'].every((f) => n[f] >= 0 && n[f] <= 100 && Number.isFinite(n[f])),
   );
-  report('B1', '状态轴 / 扩散度 / 特质 / 节点极端值钳制', axesOk && reachOk && traitsOk && nodesOk ? 'PASS' : 'FAIL',
-    `axesOk=${axesOk} reachOk=${reachOk} traitsOk=${traitsOk} nodesOk=${nodesOk}`);
+  const sharesOk = e.lineage.strains.every((strain) =>
+    Object.values(strain.shares ?? {}).every((v) => v >= 0 && v <= 100 && Number.isFinite(v)),
+  );
+  report('B1', '状态轴 / 扩散度 / 特质 / 节点 / 份额极端值钳制', axesOk && reachOk && traitsOk && nodesOk && sharesOk ? 'PASS' : 'FAIL',
+    `axesOk=${axesOk} reachOk=${reachOk} traitsOk=${traitsOk} nodesOk=${nodesOk} sharesOk=${sharesOk}`);
 }
 
-// B2. 同 seed 复现（含谱系、历史、事件链）
+// B2. 同 seed 复现（含谱系份额、链路、历史、事件链、pendingEvents）
 {
   const a = new CivEngine(config, 777); const b = new CivEngine(config, 777);
   const play = (eng) => { while (!eng.isOver()) { const h = eng.availableDecisions(); eng.applyDecision(h[Math.floor(eng.rng() * h.length)].id); eng.settle(); if (!eng.isOver()) eng.advanceTurn(); } };
   play(a); play(b);
   const same = JSON.stringify(a.snapshot()) === JSON.stringify(b.snapshot());
-  report('B2', '同 seed 快照（含 lineage / history / events）可复现', same ? 'PASS' : 'FAIL', same ? '两轮快照完全一致' : '快照不一致');
+  report('B2', '同 seed 快照（含 lineage shares / links / history / pendingEvents）可复现', same ? 'PASS' : 'FAIL', same ? '两轮快照完全一致' : '快照不一致');
 }
 
 // B3. 空事件池不崩溃、不产生事件
@@ -103,10 +133,12 @@ const report = (id, title, status, detail) => results.push({ id, title, status, 
     if (ending.condition.fallback) continue;
     const state = {};
     for (const axis of config.axes.axes) state[axis.id] = 50;
+    state.phase = ending.condition.phase ?? 'latent';
     for (const [axis, range] of Object.entries(ending.condition.all)) state[axis] = range.min ?? range.max ?? 50;
     const e = new CivEngine(config, 1); e.state = state; e.ending = null;
     const matched = e.evaluateEnding();
     const others = config.endings.endings.filter((o) => !o.condition.fallback && o.id !== ending.id)
+      .filter((o) => (o.condition.phase === undefined || o.condition.phase === state.phase))
       .filter((o) => Object.entries(o.condition.all).every(([axis, r]) => {
         const v = state[axis];
         return (r.min === undefined || v >= r.min) && (r.max === undefined || v <= r.max);
@@ -117,7 +149,7 @@ const report = (id, title, status, detail) => results.push({ id, title, status, 
     overlap.length ? `存在重叠，按数组顺序先登记者胜出：${JSON.stringify(overlap)}` : '各结局条件互不重叠');
 }
 
-// B7. 大样本对局稳定性（无崩溃 / 无 NaN / 回合不越界）
+// B7. 大样本对局稳定性（无崩溃 / 无 NaN / 份额自洽 / 回合不越界）
 {
   let bad = 0; const tally = {};
   for (let seed = 1; seed <= 400; seed++) {
@@ -125,16 +157,12 @@ const report = (id, title, status, detail) => results.push({ id, title, status, 
     while (!e.isOver()) { const h = e.availableDecisions(); e.applyDecision(h[Math.floor(e.rng() * h.length)].id); e.settle(); if (!e.isOver()) e.advanceTurn(); }
     const ending = e.evaluateEnding() ?? e.fallbackEnding();
     const snap = e.snapshot();
-    const state = snap.state;
-    const finite = Object.entries(state)
-      .filter(([k]) => !['reach', 'traits', 'nodes'].includes(k))
-      .every(([, v]) => Number.isFinite(v)) &&
-      Object.values(state.traits ?? {}).every((v) => Number.isFinite(v)) &&
-      (state.nodes ?? []).every((n) => Object.values(n).filter((v) => typeof v === 'number').every((v) => Number.isFinite(v)));
+    const finite = stateFinite(snap);
+    const shareOk = sharesSelfConsistent(snap);
     tally[ending.id] = (tally[ending.id] ?? 0) + 1;
-    if (!ending || !finite || snap.turn > e.totalTurns + 1) bad++;
+    if (!ending || !finite || !shareOk || snap.turn > e.totalTurns + 1) bad++;
   }
-  report('B7', '400 局对局无崩溃 / 无 NaN / 回合不越界', bad === 0 ? 'PASS' : 'FAIL',
+  report('B7', '400 局对局无崩溃 / 无 NaN / 份额自洽 / 回合不越界', bad === 0 ? 'PASS' : 'FAIL',
     `bad=${bad} tally=${JSON.stringify(tally)}`);
 }
 
@@ -186,6 +214,55 @@ const report = (id, title, status, detail) => results.push({ id, title, status, 
   const histLen = e.snapshot().history.length;
   report('B10', 'history 长度与回合结算次数一致', histLen === settles ? 'PASS' : 'FAIL',
     `history=${histLen} settles=${settles}`);
+}
+
+// B11. 极端决策组合连续对局不崩溃（每局依次打出全部决策卡，强制高分适应性触发分裂）
+{
+  let crashed = false; let bad = 0;
+  const eventIds = new Set(config.events.events.map((e) => e.id));
+  for (let seed = 1; seed <= 30; seed++) {
+    const e = new CivEngine(config, seed * 13);
+    try {
+      while (!e.isOver()) {
+        const h = e.availableDecisions();
+        const pick = h[seed % h.length];
+        e.applyDecision(pick.id);
+        e.state.traits.adaptability = Math.max(e.state.traits.adaptability, 80);
+        e.lineage.strains[e.lineage.current].traits.adaptability = 80;
+        e.settle();
+        if (!e.isOver()) e.advanceTurn();
+      }
+      const snap = e.snapshot();
+      if (!stateFinite(snap) || !sharesSelfConsistent(snap)) bad++;
+      for (const p of snap.pendingEvents) {
+        if (!eventIds.has(p.eventId)) bad++;
+      }
+    } catch (err) {
+      crashed = true;
+      console.error(err);
+    }
+  }
+  report('B11', '极端决策组合连续对局不崩溃 / 无 NaN / pending 引用合法', !crashed && bad === 0 ? 'PASS' : 'FAIL',
+    `crashed=${crashed} bad=${bad}`);
+}
+
+// B12. 份额边界：无负值、无越界、节点总和 ≤100（含分裂后竞争回合）
+{
+  let bad = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const e = new CivEngine(config, seed * 7);
+    while (!e.isOver()) {
+      const h = e.availableDecisions();
+      e.applyDecision(h[Math.floor(e.rng() * h.length)].id);
+      e.state.traits.adaptability = Math.max(e.state.traits.adaptability, 80);
+      e.lineage.strains[e.lineage.current].traits.adaptability = 80;
+      e.settle();
+      if (!e.isOver()) e.advanceTurn();
+    }
+    const snap = e.snapshot();
+    if (!sharesSelfConsistent(snap)) bad++;
+  }
+  report('B12', '菌株份额竞争后无负值 / 越界 / 节点总和自洽', bad === 0 ? 'PASS' : 'FAIL', `bad=${bad}`);
 }
 
 for (const r of results) console.log(`${r.status}\t${r.id}\t${r.title}\t${r.detail}`);

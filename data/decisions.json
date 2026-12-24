@@ -2,6 +2,7 @@
   "decisions": [
     {
       "id": "d_market",
+      "route": "expansion",
       "title": "开放市集",
       "flavor": "在中心空地开辟常设市集，交换物产与手艺，让往来的人重新熟悉彼此。",
       "effects": { "prosperity": 8, "cohesion": 4 },
@@ -11,6 +12,7 @@
     },
     {
       "id": "d_hall",
+      "route": "fortify",
       "title": "修筑公共厅堂",
       "flavor": "合力建造一座集会厅堂，议事、休憩与节庆都有了共同的屋檐。",
       "effects": { "cohesion": 8, "stability": 4 },
@@ -20,6 +22,7 @@
     },
     {
       "id": "d_guard",
+      "route": "fortify",
       "title": "联防巡守",
       "flavor": "组织志愿巡守与互助联防，分担外围风险，也让秩序感变得可触摸。",
       "effects": { "resilience": 7, "tension": 6 },
@@ -29,6 +32,7 @@
     },
     {
       "id": "d_scholar",
+      "route": "adapt",
       "title": "游学与典籍",
       "flavor": "整理技艺、口述经验与图谱，传授给愿意学习的人，为长远积累留下底稿。",
       "effects": { "prosperity": 4, "resilience": 6 },
@@ -38,6 +42,7 @@
     },
     {
       "id": "d_festival",
+      "route": "integrate",
       "title": "节庆集会",
       "flavor": "安排轮流主持的节庆与游艺，用共同的仪式冲淡日常的隔阂。",
       "effects": { "cohesion": 7, "tension": -8 },
@@ -47,8 +52,9 @@
     },
     {
       "id": "d_ration",
+      "route": "stealth",
       "title": "配给协调",
-      "flavor": "按实际需要调整物资分配与公共储备，优先保障基本需求，节奏趋于保守。",
+      "flavor": "按实际需要调整物资分配与公共储备，优先保障基本需求，节奏趋于保守低调。",
       "effects": { "stability": 7, "prosperity": -5 },
       "reach": -4,
       "traitEffects": { "concealment": 2, "adaptability": -1 },
@@ -56,6 +62,7 @@
     },
     {
       "id": "d_caravan",
+      "route": "expansion",
       "title": "远途商路",
       "flavor": "组织队伍开辟更远的交换路线，收益可观，但路途与变数也随之而来。",
       "effects": { "prosperity": 11, "stability": -5 },
@@ -65,12 +72,53 @@
     },
     {
       "id": "d_council",
+      "route": "integrate",
       "title": "议事改革",
       "flavor": "调整公共议事的规则，让更多声音被记录与回应，流程需要时间磨合。",
       "effects": { "cohesion": 6, "resilience": 5, "stability": -3 },
       "reach": 1,
       "traitEffects": { "adaptability": 2, "concealment": 1 },
       "bias": { "tags": { "governance": 3, "scholarship": 1 }, "rules": {}, "categories": { "counter": 1, "mutation": 1 } }
+    },
+    {
+      "id": "d_explore",
+      "route": "expansion",
+      "title": "外缘踏勘",
+      "flavor": "小队沿旧有通道探查外围群落，记录往来路线与可交换的物产，接触面继续外扩。",
+      "effects": { "prosperity": 7, "stability": -3 },
+      "reach": 6,
+      "traitEffects": { "spread": 4, "severity": 1 },
+      "bias": { "tags": { "trade": 2, "risk": 2 }, "rules": {}, "categories": { "spread": 2 } }
+    },
+    {
+      "id": "d_lowkey",
+      "route": "stealth",
+      "title": "低调自持",
+      "flavor": "减少对外显露，把做法与储备留在内部圈层，往来节奏放缓，外部视线随之淡化。",
+      "effects": { "resilience": 5, "prosperity": -3 },
+      "reach": -5,
+      "traitEffects": { "concealment": 4, "spread": -2 },
+      "bias": { "tags": { "security": 2, "governance": 1 }, "rules": {}, "categories": { "counter": 2 } }
+    },
+    {
+      "id": "d_method",
+      "route": "adapt",
+      "title": "方法迭代",
+      "flavor": "在实践中比较不同做法，淘汰不合用的部分，保留可复用的经验，组织方式逐步调整。",
+      "effects": { "resilience": 6, "cohesion": -2 },
+      "reach": 1,
+      "traitEffects": { "adaptability": 4, "spread": 1 },
+      "bias": { "tags": { "scholarship": 2, "festival": 1 }, "rules": {}, "categories": { "mutation": 2 } }
+    },
+    {
+      "id": "d_alliance",
+      "route": "integrate",
+      "title": "跨群联结",
+      "flavor": "与相邻群落建立稳定的互助约定，往来与认同相互渗透，边界感变得柔和。",
+      "effects": { "cohesion": 7, "tension": -5 },
+      "reach": 4,
+      "traitEffects": { "adaptability": 2, "spread": 2 },
+      "bias": { "tags": { "festival": 2, "trade": 1 }, "rules": {}, "categories": { "opportunity": 2, "spread": 1 } }
     }
   ]
 }

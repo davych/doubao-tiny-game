@@ -1,28 +1,35 @@
 # 文明走向沙盘（Civ Sandbox）
 
-纯浏览器运行的卡牌驱动涌现式沙盘原型：决策卡调整规则与事件触发权重，规则卡按概率随机结算，
-推动五条状态轴、四项抽象特质、六个群落节点与谱系走向不同结局；另有扩散度权衡指标、条件事件层与轨迹标记；
-Three.js 程序化三维场景随状态实时变化。无外部模型、贴图或登录服务。
+纯浏览器运行的卡牌驱动涌现式沙盘原型：决策卡沿五条路线调整特质、节点压力与事件倾向，规则卡按概率随机结算，
+推动五条状态轴、四项抽象特质、六个群落节点、九条链路与谱系分支走向不同结局；另有扩散度权衡指标、条件事件层、
+链式 followup 事件、阶段模型与轨迹标记；Three.js 程序化三维场景随状态实时变化。无外部模型、贴图或登录服务。
 
-## 本轮扩展（特质 / 节点网络 / 条件事件 / 谱系分裂 / 轨迹标记）
+## 本轮扩展（阶段模型 / 决策路线 / 节点链路 / 菌株份额竞争 / 链式事件 / 场景式 UI）
 
 全部命名与文案保持抽象虚构，不对应现实疾病、病原体、国家、政治、领导人或公共卫生事件；传播、变异、分裂仅作为抽象策略隐喻。
 
-- **四项抽象特质 traits（0–100，初始 30）**：传播性 `spread`、隐蔽性 `concealment`、烈度 `severity`、适应性 `adaptability`。特质由决策、规则与事件的 `traitEffects` 推动，每回合参与节点传播计算。
-- **轻量节点网络 nodes（恰好 6 个抽象群落）**：每个节点记录渗透度 `penetration`、开放度 `openness`、阻力 `resistance`（均 0–100）。每回合传播阶段：渗透度受传播性与开放度加成、被阻力抵消；开放度向中段 50 回归；阻力受烈度轻微抬升。
-- **条件事件卡组 events（五类）**：传播 `spread` / 变异 `mutation` / 反制 `counter` / 环境 `environment` / 机会 `opportunity`。抽取前先按回合区间、特质区间、紧张度区间过滤；过滤后池空或总权重 ≤0 则本回合不触发事件，不崩溃。事件记录类型为 `event`，携带类别、标签、五轴效果、特质变动与节点变动。
-- **谱系 / 分支 lineage**：初始 1 支；当前分支适应性达到阈值（`axes.strain.splitAdaptability`，默认 70）、分支数未超上限（`maxStrains`，默认 2）且回合 ≥2 时分裂第二支，继承特质并套用 `inheritModifiers`；分裂写入 `strain` 类型日志，历史快照记录 `strainId` 与分裂标记。
-- **轨迹标记 markers**：由确定性状态与历史推出，不引入额外随机数；覆盖 `spreadDominant` 扩散主导、`highPressureSplit` 高压分裂、`resilientPersist` 韧性存续、`stagnant` 停滞、`peak` 峰值、`split` 分裂。结局可通过可选 `markers` 字段要求同时具备若干标记（all-of）；命中结局与兜底结局都会挂载计算出的标记。
+- **五阶段 phase（确定性状态推出，不引入额外随机数）**：潜伏 `latent`、扩散 `spread`、对抗 `confrontation`、成熟 `mature`、衰退 `decline`。每回合结算后由平均渗透度、状态轴与特质区间按 `phaseConfig.order` 的固定优先级判定；阶段横幅 `#phase-banner` 展示当前阶段标签、说明与配色，场景底色与雾色随阶段切换。
+- **五条决策路线 route**：拓展 `expansion`、潜行 `stealth`、固守 `fortify`、应变 `adapt`、融合 `integrate`。路线为主渠道，分三条作用通道：
+  - **特质权重 traitDeltas**：直接增减对应抽象特质；
+  - **节点压力 nodePressure**：字段级全局偏置，偏向全部节点的渗透 / 开放 / 阻力；
+  - **事件倾向 categoryBias**：提高或压低对应事件类别的抽取权重。
+  决策卡头部展示路线 badge；日志条目与历史快照都记录本轮路线，结局页汇总各路线使用次数。
+- **节点网络与链路 links（9 条边）**：六个群落节点各记录渗透度 `penetration`、开放度 `openness`、阻力 `resistance`（均 0–100）。链路 `state.links` 记录 `from / to / active / flow`：流动强度由两端渗透差、平均开放度与传播性算出并钳制 0–100，达到阈值视为激活；高渗透节点沿激活链路向低渗透节点转移少量渗透度。链路面板 `#links` 逐条列出端点、通断状态与流动强度条。
+- **菌株渗透份额与轻度竞争 shares**：谱系初始 1 支；适应性达标、分支数未超上限且回合 ≥2 时分裂第二支，继承特质与节点份额。并存菌株在同一节点上做轻度份额竞争：份额较低者被小幅压缩、较高者相应获得；各节点份额始终 0–100、无负值，节点份额总和 ≤100。谱系面板 `#lineage` 展示分支卡片与逐节点份额条。
+- **链式 followup 事件**：事件可预约一张后续事件（`followup.eventId` + `delayTurns`），进入 `pendingEvents`；到期后重新经过条件过滤再加权抽取，结算记录携带 `chained` 标记与 `chainParent` 父事件 id；条件不满足则跳过，不留悬空记录。待生效链式事件面板 `#pending-list` 展示到期回合、事件 id 与父事件。
+- **事件条件扩展**：抽取门槛除回合区间、特质区间、紧张度区间外，新增阶段 `phase`、节点字段区间 `nodes`、菌株数量与菌株特质 `strains`；过滤后池空或总权重 ≤0 则本回合不触发事件，不崩溃。
+- **历史曲线 `#history-chart`**：每回合历史快照记录五轴、路线、阶段、节点、链路与份额；SVG 折线图展示五轴趋势，开局与回合刻度标注。
 
 ## 游戏规则
 
-- **对局目标**：共 8 个回合；玩家每回合选择一张决策卡，观察五轴、特质、节点网络、谱系与规则事件如何把沙盘推向不同结局。本原型没有单一胜利条件，冲突只是高成本破坏性分支。
-- **核心状态轴**：繁荣、凝聚、稳定、韧性、紧张，取值 0–100；扩散度 `reach` 是辅助权衡指标，不是第六条状态轴。
-- **决策卡**：每回合选择一张；卡片直接改变五轴、特质与扩散度，并按标签、规则、事件类别调整本轮权重偏置。
-- **规则卡**：按权重抽取结算；效果写入状态轴，可附带特质与节点变动。扩散度会同时放大收益与代价，避免单向累积。
-- **条件事件**：每回合在规则结算、节点传播与扩散度回归之后抽取；事件同时包含收益与代价，并写入结算记录。
-- **谱系分裂**：适应性达标后自动分裂；分支数受 `maxStrains` 上限约束，不会超出。
-- **结局判定**：6 种结局由状态阈值触发；可重开新局，并在历史记录中对比不同决策路径。
+- **对局目标**：共 8 个回合；玩家每回合选择一张决策卡，观察五轴、特质、节点网络、链路、谱系份额与规则事件如何把沙盘推向不同结局。本原型没有单一胜利条件，冲突只是高成本破坏性分支。
+- **核心状态轴**：繁荣、凝聚、稳定、韧性、紧张，取值 0–100；扩散度 `reach` 是辅助权衡指标，不是第六条状态轴，会同时放大规则效果的收益与代价，并向中段回归。
+- **决策卡（12 张）**：每回合选择一张；卡片沿路线修正特质、节点压力与事件类别偏置，并附带直接五轴效果、特质变动与扩散度调整。
+- **规则卡（14 张）**：按权重不放回抽取结算；效果写入状态轴，可附带特质与节点变动。扩散度会同时放大收益与代价，避免单向累积。
+- **条件事件（20 张，五类均衡）**：每回合在规则结算、节点传播与链路流动、扩散度回归之后抽取；事件同时包含收益与代价，并写入结算记录；链式事件到期后二次结算。
+- **谱系分裂与份额竞争**：适应性达标后自动分裂；分支数受 `maxStrains` 上限约束；并存菌株按节点份额轻度竞争，份额边界与节点总和保持自洽。
+- **结局判定（6 种）**：由状态阈值、阶段与可选轨迹标记触发；可重开新局，并在历史记录中对比不同决策路径。
+- **轨迹标记 markers**：由确定性状态与历史推出，不引入额外随机数；结局可通过可选 `markers` 字段要求同时具备若干标记（all-of）。
 - **截图与审查材料**：常规对局截图见 `docs/screenshots/`；对抗审查截图见 `docs/review-screenshots/`；审查结论与日志见 `docs/evidence/`。
 
 ## 运行方式
@@ -39,51 +46,51 @@ python3 -m http.server 8137 --bind 0.0.0.0
 
 ## 玩法流程
 
-1. 开始一局 → 每回合从决策卡中选择一张；决策即时产生五轴、特质与扩散度变动，并影响本轮规则与事件的触发权重。
+1. 开始一局 → 每回合从决策卡中选择一张；决策即时沿路线产生特质、节点压力与事件倾向调整，并影响本轮规则与事件的触发权重。
 2. 规则卡按权重不放回抽取结算，效果写入五轴；效果幅度受当前扩散度双向放大。
-3. 节点网络进入传播阶段；扩散度向中段回归；随后按条件过滤抽取一次事件；最后判定谱系分裂并写入本回合历史快照。
+3. 节点网络进入传播阶段，链路按渗透差与开放度计算流动并转移少量渗透；扩散度向中段回归；随后按条件过滤抽取一次事件；到期链式事件二次结算；最后判定谱系分裂、份额竞争与阶段，并写入本回合历史快照。
 4. 结算后三维场景外观随状态变化；回合结束或条件满足时判定结局，可重开并在历史记录中对比路径。
-5. 随机种子记录在顶栏，同一 seed 下抽卡、事件、谱系与历史快照可复算复现。
+5. 随机种子记录在顶栏，同一 seed 下抽卡、事件、谱系、链路、份额与历史快照可复算复现。
 
 ## 目录结构
 
 ```
 civ-sandbox/
-├── index.html                # 页面骨架与覆盖层（开始 / 结局），含特质、节点网络、谱系面板占位
-├── css/style.css             # 界面样式（五轴条、特质条、节点行、类别 / 分支 chip、日志条目样式）
-├── data/                     # 配置与逻辑分离：规则、决策、结局、状态轴、特质、节点、条件事件
-│   ├── axes.json             # 五轴定义、回合数、扩散度配置、traits(4)、nodes(6)、strain 分裂配置
-│   ├── decisions.json         # 决策卡（8 张）：五轴效果 + 特质变动 + 扩散度 + 标签 / 规则 / 类别权重偏置
+├── index.html                # 页面骨架与覆盖层（开始 / 结局），含仪表盘、特质、链路、谱系、待生效事件、历史曲线面板占位
+├── css/style.css             # 界面样式：五轴条、特质条、节点行、链路行、份额条、阶段横幅、类别 / 路线 / 分支 chip、日志条目
+├── data/                     # 配置与逻辑分离：规则、决策、结局、状态轴、特质、节点、链路、阶段、路线、条件事件
+│   ├── axes.json             # 五轴定义、回合数、扩散度、traits(4)、nodes(6)、links(9)、phases(5)、routeModifiers(5)、链路流动 / 竞争 / followup / 分裂配置
+│   ├── decisions.json         # 决策卡（12 张）：路线、五轴效果、特质变动、扩散度、标签 / 规则 / 类别权重偏置
 │   ├── rules.json            # 规则卡（14 张）：标签、基础权重、扩散度、五轴效果，可选 traitEffects / nodeEffects
-│   ├── events.json           # 条件事件（20 张，五类均衡）：权重、条件门槛、混合正负效果、特质 / 节点变动
-│   └── endings.json          # 结局（6 种）：阈值条件、场景调色板，可选 markers 标记要求
+│   ├── events.json           # 条件事件（20 张，五类均衡）：权重、条件门槛（回合 / 特质 / 紧张 / 阶段 / 节点 / 菌株）、混合正负效果、followup 预约
+│   └── endings.json          # 结局（6 种）：阈值条件、阶段条件、场景调色板，可选 markers 标记要求
 ├── js/
-│   ├── main.js               # 入口：加载配置、组装引擎 / 场景 / 界面、回合流程，传递 lineage / history / nodes / traits
-│   ├── sim/engine.js         # 模拟引擎：状态推进、加权抽卡、事件过滤、谱系分裂、轨迹标记、结局判定（纯逻辑，无 DOM）
-│   ├── scene/world.js         # Three.js 场景：程序化几何、光照、粒子、状态联动；WebGL 不可用时降级
-│   └── ui/interface.js        # DOM 渲染与交互事件（不含模拟逻辑）：仪表盘、特质条、节点行、谱系、日志 chips
-├── vendor/three.module.js    # 本地内置 Three.js r160（离线可用，无 CDN 依赖）
+│   ├── main.js               # 入口：加载配置、组装引擎 / 场景 / 界面、回合流程，传递 lineage / history / nodes / links / traits / pendingEvents
+│   ├── sim/engine.js         # 模拟引擎：状态推进、加权抽卡、事件过滤、链路流动、份额竞争、谱系分裂、阶段判定、轨迹标记、结局判定（纯逻辑，无 DOM）
+│   ├── scene/world.js         # Three.js 场景：程序化几何、光照、粒子、节点网络与链路、阶段氛围；WebGL 不可用时降级
+│   └── ui/interface.js       # DOM 渲染与交互事件（不含模拟逻辑）：仪表盘、特质条、节点行、链路行、谱系份额、待生效事件、历史曲线、日志 chips
+├── vendor/three.module.js    # 本地内置 Three.js（离线可用，无 CDN 依赖）
 └── scripts/
-    ├── validate-config.mjs   # 配置完整性、引用关系与数值范围校验（特质 / 节点 / 事件条件 / 标记 id）
-    ├── smoke-test.mjs        # 多 seed 流程冒烟：有限值、同 seed 快照复现、事件门控、谱系分裂、结局条件断言
-    ├── review-boundary.mjs    # 边界钳制、复现、空池 / 零权重、决策用尽、400 局稳定性、分裂上限、历史长度审查
-    ├── review-browser.mjs     # Playwright 浏览器流程截图与断言（15 个用例，日志见 docs/evidence/review-browser.log）
-    ├── capture-regular.mjs    # 常规对局截图与边界审查 harness 截图（真实浏览器操作）
-    └── tally.mjs             # 随机对局结局、轨迹标记与事件触发次数分布统计（已接入事件配置）
+    ├── validate-config.mjs   # 配置完整性、引用关系与数值范围校验（轴 / 特质 / 节点 / 链路 / 阶段 / 路线 / 事件条件 / 标记 id / 份额区间）
+    ├── smoke-test.mjs         # 多 seed 流程冒烟：有限值、同 seed 快照复现、事件门控、路线记录、谱系分裂、份额自洽、链路快照、链式事件、结局条件断言
+    ├── review-boundary.mjs   # 边界钳制、复现、空池 / 零权重、决策用尽、400 局稳定性、分裂上限、条件门控、极端组合、份额竞争审查
+    ├── review-browser.mjs     # Playwright 浏览器流程截图与断言：T01–T15 基础用例 + T16 阶段横幅 / T17 待生效链式事件 / T18 历史曲线
+    ├── capture-regular.mjs    # 常规对局截图（开始 / 手牌 / 出牌）与边界审查 harness 截图（真实浏览器操作）
+    └── tally.mjs              # 随机对局结局、轨迹标记、阶段回合、路线回合、事件类别与直连 / 链式触发次数分布统计（调参用）
 ```
 
 ## 校验脚本
 
 ```bash
 node scripts/validate-config.mjs   # 配置引用、数量、条件区间与数值范围校验
-node scripts/smoke-test.mjs        # 多 seed 流程 + 复现 + 门控 + 分裂 + 结局条件断言
-node scripts/review-boundary.mjs   # 边界钳制、复现与大样本稳定性（FAIL 时退出码 1）
-node scripts/tally.mjs             # 结局 / 标记 / 事件分布统计（调参用）
-node scripts/review-browser.mjs    # Playwright 浏览器流程断言与审查截图（需静态服务已部署）
-node scripts/capture-regular.mjs   # 常规对局截图与边界审查 harness 截图（需静态服务已部署）
+node scripts/smoke-test.mjs        # 多 seed 流程 + 复现 + 门控 + 分裂 + 份额 + 链路 + 链式事件 + 结局条件断言
+node scripts/review-boundary.mjs    # 边界钳制、复现与大样本稳定性（FAIL 时退出码 1）
+node scripts/tally.mjs             # 结局 / 标记 / 阶段 / 路线 / 事件分布统计（调参用）
+node scripts/review-browser.mjs     # Playwright 浏览器流程断言与审查截图（需静态服务已部署）
+node scripts/capture-regular.mjs    # 常规对局截图与边界审查 harness 截图（需静态服务已部署）
 ```
 
-四个脚本的运行输出分别记录在 `docs/evidence/`：`validate-config.log`、`smoke-test.log`、`review-boundary.log`、`tally.log`；旧的 `review-*.log` 审查记录保持不动。
+四个无头脚本的运行输出分别记录在 `docs/evidence/`：`validate-config.log`、`smoke-test.log`、`review-boundary.log`、`tally.log`；浏览器脚本输出记录在 `review-browser.log` 与 `capture-regular.log`；旧的 `review-*.log` 审查记录保持不动。
 
 ## 截图索引
 
@@ -92,29 +99,32 @@ node scripts/capture-regular.mjs   # 常规对局截图与边界审查 harness �
 | 文件 | 画面内容 |
 |---|---|
 | `start-screen.png` | 开局覆盖层：标题、说明与开始按钮，三维沙盘尚未进入对局 |
-| `turn-1-hand.png` | 第一回合决策手牌：八张决策卡及其五轴、特质、扩散度变动 chips |
-| `turn-1-play.png` | 决策点击后的手牌与状态面板，特质变动 chips 与卡片效果可见 |
+| `turn-1-hand.png` | 第一回合决策手牌：12 张决策卡及路线 badge、四特质、六节点、九条链路与阶段横幅就位 |
+| `turn-1-play.png` | 决策点击后的手牌与状态面板：决策 / 规则日志条目、历史曲线 SVG、待生效事件面板可见 |
 
 ### 浏览器审查截图 `docs/review-screenshots/`
 
 | 文件 | 审查用例 | 画面内容 |
 |---|---|---|
-| `test-01-first-load.png` | T01 | 首次加载：覆盖层可见，无页面错误与失败请求 |
-| `test-02-start-game.png` | T02 | 开局手牌：决策卡、四特质、六节点、初代谱系面板就位 |
-| `test-03-decision-click-state.png` | T03 | 点击决策卡后状态发生变化，决策日志条目写入 |
+| `test-01-first-load.png` | T01 | 首次加载：覆盖层可见，无页面错误与 ≥400 失败请求 |
+| `test-02-start-game.png` | T02 | 开局手牌：决策卡（≤12）、四特质行、六节点行、初代谱系面板与阶段横幅就位 |
+| `test-03-decision-click-state.png` | T03 | 点击决策卡后仪表盘数值变化，decision 日志条目写入，决策卡带路线 badge |
 | `test-04-rule-settle-log.png` | T04 | 规则结算日志条目与规则变动 chips |
-| `test-05-event-entry.png` | T05 | 条件事件条目：类别 chip、特质变动与节点变动 chips |
+| `test-05-event-entry.png` | T05 | 条件事件条目：类别 chip、特质 / 节点变动 chips；链式事件附带 chained 标记与父事件 chip |
 | `test-06-traits-panel.png` | T06 | 抽象特质面板：传播性、隐蔽性、烈度、适应性四条进度条，数值在 0–100 |
-| `test-07-nodes-network.png` | T07 | 群落网络面板：六个群落各含渗透度、开放度、阻力三条迷你进度条 |
-| `test-08-lineage-preset.png` | T08 | 分裂前谱系面板：初代谱系、分支数 1 |
-| `test-09-strain-split.png` | T09 | 谱系分裂：分支数 2、已分裂标记、源自初代与 strain 日志条目 |
-| `test-10-ending-markers.png` | T10 | 结局覆盖层：五轴统计、分支数、轨迹标记 chips 与历史记录 |
-| `test-11-restart-history.png` | T11 | 重开新局后历史记录重置，流程可复现 |
-| `test-12-boundary-clamp.png` | T12 | 界面状态极端操作后数值仍被钳制在 0–100 |
-| `test-13-extreme-combination.png` | T13 | 连续多次极端决策组合对局存活，无崩溃、无 NaN |
-| `test-14-narrow-layout.png` | T14 | 窄屏（420px）布局自适应，面板不溢出 |
-| `test-15-webgl-fallback.png` | T15 | WebGL 不可用时降级路径：UI、仪表盘与状态面板照常渲染 |
-| `test-16-boundary-clamp-harness.png` | Harness | 边界审查页：五轴、扩散度、四特质、六节点字段极端值钳制全部通过 |
+| `test-07-nodes-network.png` | T07 | 群落网络面板：六个群落各含渗透度、开放度、阻力三条迷你进度条；链路面板九条边的端点、通断与流动强度 |
+| `test-08-lineage-preset.png` | T08 | 分裂前谱系面板：初代谱系、分支数 1、单张分支卡片 |
+| `test-09-strain-split.png` | T09 | 谱系分裂：分支数 2、已分裂标记、源自初代、strain 日志条目与逐节点份额条；份额无负值且节点总和自洽 |
+| `test-10-ending-markers.png` | T10 | 结局覆盖层：五轴统计、结束阶段、分支数、轨迹标记 chips 与路线使用统计、历史记录 |
+| `test-11-restart-history.png` | T11 | 重开新局后历史对比表行正常，流程可复现 |
+| `test-12-boundary-clamp.png` | T12 | 仪表盘、特质与节点读数全部钳制在 0–100，无 NaN |
+| `test-13-extreme-combination.png` | T13 | 连续极端决策组合对局存活，无崩溃、无软锁、无运行期错误 |
+| `test-14-narrow-layout.png` | T14 | 窄屏（420px）布局自适应，无横向溢出，面板堆叠 |
+| `test-15-webgl-fallback.png` | T15 | WebGL 不可用时降级路径：降级提示出现，仪表盘与状态面板照常渲染 |
+| `test-16-boundary-clamp-harness.png` | Harness | 边界审查页：五轴、扩散度、四特质、六节点字段与菌株份额极端值钳制全部通过 |
+| `test-17-phase-banner.png` | T16 | 阶段横幅特写：阶段标签、说明文案与配色随当前阶段渲染 |
+| `test-18-pending-list.png` | T17 | 待生效链式事件面板：到期回合、事件 id 与父事件条目 |
+| `test-19-history-chart.png` | T18 | 历史曲线面板：SVG 含五轴折线 polyline，回合刻度与图例就位 |
 
 ## 设计边界
 

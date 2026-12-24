@@ -112,6 +112,109 @@
       "start": { "penetration": 17, "openness": 44, "resistance": 46 }
     }
   ],
+  "links": [
+    { "from": "n1", "to": "n2" },
+    { "from": "n1", "to": "n3" },
+    { "from": "n1", "to": "n5" },
+    { "from": "n2", "to": "n3" },
+    { "from": "n2", "to": "n4" },
+    { "from": "n3", "to": "n5" },
+    { "from": "n4", "to": "n5" },
+    { "from": "n4", "to": "n6" },
+    { "from": "n5", "to": "n6" }
+  ],
+  "phases": [
+    {
+      "id": "latent",
+      "label": "潜伏",
+      "desc": "扩散尚浅、结构平稳，往来与认同都处于积累初期。",
+      "color": "#8fa3c7"
+    },
+    {
+      "id": "spread",
+      "label": "扩散",
+      "desc": "做法沿节点与链路向外铺开，渗透度上行，往来节奏加快。",
+      "color": "#f5a851"
+    },
+    {
+      "id": "confrontation",
+      "label": "对抗",
+      "desc": "分歧压力与烈度居高，秩序在对峙边缘勉强维持。",
+      "color": "#ef6f6f"
+    },
+    {
+      "id": "mature",
+      "label": "成熟",
+      "desc": "繁荣、凝聚与稳定相互支撑，紧张感回落，进入稳态。",
+      "color": "#7bd88f"
+    },
+    {
+      "id": "decline",
+      "label": "衰退",
+      "desc": "秩序与认同先后走低，公共生活失去支撑，走向松散。",
+      "color": "#9aa0a6"
+    }
+  ],
+  "phaseConfig": {
+    "order": ["confrontation", "mature", "spread", "decline", "latent"],
+    "conditions": {
+      "confrontation": {
+        "tension": { "min": 55 },
+        "severity": { "min": 35 }
+      },
+      "mature": {
+        "prosperity": { "min": 55 },
+        "cohesion": { "min": 50 },
+        "stability": { "min": 50 },
+        "tension": { "max": 45 }
+      },
+      "spread": {
+        "avgPen": { "min": 35 },
+        "spread": { "min": 40 }
+      },
+      "decline": {
+        "stability": { "max": 35 },
+        "cohesion": { "max": 45 }
+      }
+    }
+  },
+  "routeModifiers": {
+    "expansion": {
+      "traitDeltas": { "spread": 3, "adaptability": 1, "concealment": -1 },
+      "nodePressure": { "openness": 2, "penetration": 1 },
+      "categoryBias": { "spread": 2, "opportunity": 1 }
+    },
+    "stealth": {
+      "traitDeltas": { "concealment": 3, "severity": -1, "spread": -1 },
+      "nodePressure": { "resistance": 2 },
+      "categoryBias": { "counter": 1 }
+    },
+    "fortify": {
+      "traitDeltas": { "concealment": 2, "adaptability": -1 },
+      "nodePressure": { "resistance": 2 },
+      "categoryBias": { "counter": 2 }
+    },
+    "adapt": {
+      "traitDeltas": { "adaptability": 3, "spread": 1 },
+      "nodePressure": { "openness": 1 },
+      "categoryBias": { "mutation": 1, "opportunity": 1 }
+    },
+    "integrate": {
+      "traitDeltas": { "adaptability": 2, "spread": 1, "concealment": -1 },
+      "nodePressure": { "openness": 2, "resistance": -1 },
+      "categoryBias": { "opportunity": 1, "spread": 1 }
+    }
+  },
+  "linkFlow": {
+    "coefficient": 0.08,
+    "activeThreshold": 30
+  },
+  "competition": {
+    "strength": 0.06
+  },
+  "followup": {
+    "defaultDelayTurns": 1
+  },
   "strain": {
     "splitAdaptability": 70,
     "maxStrains": 2,

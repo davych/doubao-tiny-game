@@ -1,10 +1,12 @@
-PASS	B1	状态轴 / 扩散度 / 特质 / 节点极端值钳制	axesOk=true reachOk=true traitsOk=true nodesOk=true
-PASS	B2	同 seed 快照（含 lineage / history / events）可复现	两轮快照完全一致
+PASS	B1	状态轴 / 扩散度 / 特质 / 节点 / 份额极端值钳制	axesOk=true reachOk=true traitsOk=true nodesOk=true sharesOk=true
+PASS	B2	同 seed 快照（含 lineage shares / links / history / pendingEvents）可复现	两轮快照完全一致
 PASS	B3	空事件池不崩溃、不产生事件	crashed=false eventCount=0
 PASS	B4	零权重事件池返回 null	picked=null
 PASS	B5	决策卡用尽后的行为	剩余手牌=0；对未知/已用尽决策显式抛错=true（决策卡不存在或已用尽: d_market，非静默损坏）
 PASS	B6	结局条件重叠与数组顺序优先	各结局条件互不重叠
-PASS	B7	400 局对局无崩溃 / 无 NaN / 回合不越界	bad=0 tally={"e_common":231,"e_balanced":149,"e_standoff":16,"e_peak":2,"e_steadfast":2}
+PASS	B7	400 局对局无崩溃 / 无 NaN / 份额自洽 / 回合不越界	bad=0 tally={"e_common":152,"e_balanced":179,"e_standoff":50,"e_peak":11,"e_steadfast":8}
 PASS	B8	谱系分裂不超过 maxStrains	over=0 maxStrains=2
 PASS	B9	条件不满足的事件不进入抽取池	blockedSeen=false
 PASS	B10	history 长度与回合结算次数一致	history=8 settles=8
+PASS	B11	极端决策组合连续对局不崩溃 / 无 NaN / pending 引用合法	crashed=false bad=0
+PASS	B12	菌株份额竞争后无负值 / 越界 / 节点总和自洽	bad=0

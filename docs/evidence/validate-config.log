@@ -1,4 +1,5 @@
 配置校验通过：
-  状态轴 5 | 特质 4 | 节点 6 | 决策卡 8 | 规则卡 14 | 事件 20 | 结局 6
+  状态轴 5 | 特质 4 | 节点 6 | 链路 9 | 阶段 5 | 路线 5
+  决策卡 12（路线分布 {"expansion":3,"fortify":2,"adapt":2,"integrate":3,"stealth":2}）| 规则卡 14 | 事件 20 | 结局 6
   回合数 8 | 每回合结算规则 2 张 | 事件概率 0.9
   事件类别分布 {"spread":4,"mutation":4,"counter":4,"environment":4,"opportunity":4}

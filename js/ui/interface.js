@@ -9,10 +9,34 @@ const CATEGORY_LABELS = {
   opportunity: '机会',
 };
 
+// 路线 id → 中文标签与展示色；id 必须与 axes.routeModifiers 的键一致。
+const ROUTE_LABELS = {
+  expansion: '拓展',
+  stealth: '潜行',
+  fortify: '固守',
+  adapt: '应变',
+  integrate: '融合',
+};
+const ROUTE_COLORS = {
+  expansion: '#f5c451',
+  stealth: '#8fa3c7',
+  fortify: '#6db7f5',
+  adapt: '#6dd3a8',
+  integrate: '#b48cf2',
+};
+
+// 阶段兜底文案（axes.phases 缺失或未知 id 时使用）。
+const PHASE_FALLBACK = { label: '阶段', desc: '当前阶段信息暂不可用。', color: '#9aa7b8' };
+
+function finiteNumber(value, fallback) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
 export class Interface {
   /**
    * @param {object} refs  DOM 元素集合
-   * @param {object} axesCfg axes.json 内容（axes / traits / nodes）
+   * @param {object} axesCfg axes.json 内容（axes / traits / nodes / phases / routes）
    * @param {object} callbacks { onStart(): void, onDecision(id: string): void }
    */
   constructor(refs, axesCfg, callbacks) {
@@ -20,11 +44,13 @@ export class Interface {
     this.axisMeta = axesCfg.axes ?? [];
     this.traitMeta = axesCfg.traits ?? [];
     this.nodeMeta = axesCfg.nodes ?? [];
+    this.phaseMeta = axesCfg.phases ?? [];
     this.callbacks = callbacks;
 
     this.axisById = Object.fromEntries(this.axisMeta.map((a) => [a.id, a]));
     this.traitById = Object.fromEntries(this.traitMeta.map((t) => [t.id, t]));
     this.nodeById = Object.fromEntries(this.nodeMeta.map((n) => [n.id, n]));
+    this.phaseById = Object.fromEntries(this.phaseMeta.map((p) => [p.id, p]));
     this.picked = false;
 
     refs.startBtn.addEventListener('click', () => this.callbacks.onStart());
@@ -44,14 +70,21 @@ export class Interface {
     this.picked = false;
     this.refs.decisionList.innerHTML = '';
     this.refs.log.innerHTML = '';
+    this.refs.links.innerHTML = '';
+    this.refs.pendingList.innerHTML = '';
+    this.refs.historyChart.innerHTML = '';
     const fresh = this.freshState();
     this.updateDashboard(fresh, { strains: [{ id: 'strain_1', label: '初代谱系', traits: fresh.traits }], current: 0 });
+    this.renderPhaseBanner(fresh.phase);
+    this.renderPending([]);
+    this.renderHistoryChart([]);
   }
 
   freshState() {
     const state = {};
     for (const axis of this.axisMeta) state[axis.id] = 50;
     state.reach = 30;
+    state.phase = 'latent';
     state.traits = {};
     for (const trait of this.traitMeta) state.traits[trait.id] = trait.start ?? 30;
     state.nodes = this.nodeMeta.map((n) => ({
@@ -61,8 +94,11 @@ export class Interface {
       openness: n.start?.openness ?? 50,
       resistance: n.start?.resistance ?? 40,
     }));
+    state.links = [];
     return state;
   }
+
+  /* ---------- 决策手牌 ---------- */
 
   renderDecisions(decisions) {
     this.picked = false;
@@ -73,18 +109,23 @@ export class Interface {
       card.className = 'decision-card';
       card.dataset.id = decision.id;
 
+      const head = document.createElement('div');
+      head.className = 'card-head';
       const title = document.createElement('h3');
       title.textContent = decision.title;
+      head.appendChild(title);
+      const routeChip = this._routeChip(decision.route);
+      if (routeChip) head.appendChild(routeChip);
+
       const flavor = document.createElement('p');
       flavor.className = 'flavor';
       flavor.textContent = decision.flavor;
       const chips = this._effectChips(decision.effects);
-      const traitChips = this._traitChips(decision.traitEffects);
-      chips.append(...traitChips);
+      chips.append(...this._traitChips(decision.traitEffects));
       const reachChip = this._reachChip(decision.reach);
       if (reachChip) chips.appendChild(reachChip);
 
-      card.append(title, flavor, chips);
+      card.append(head, flavor, chips);
       card.addEventListener('click', () => {
         if (this.picked) return;
         this.picked = true;
@@ -100,6 +141,16 @@ export class Interface {
     this.refs.decisionList.querySelectorAll('.decision-card').forEach((card) => {
       card.classList.add('disabled');
     });
+  }
+
+  _routeChip(route) {
+    if (!route) return null;
+    const chip = document.createElement('span');
+    chip.className = 'route-chip';
+    chip.textContent = ROUTE_LABELS[route] ?? route;
+    chip.style.backgroundColor = ROUTE_COLORS[route] ?? '#8fa3c7';
+    chip.dataset.route = route;
+    return chip;
   }
 
   _effectChips(effects) {
@@ -150,25 +201,38 @@ export class Interface {
     return chip;
   }
 
+  /* ---------- 结算日志 ---------- */
+
   appendEntry(record) {
+    if (!record) return;
     const entry = document.createElement('div');
-    entry.className = `log-entry ${record.type}`;
+    entry.className = `log-entry ${record.type ?? 'rule'}`;
 
     const head = document.createElement('div');
     head.className = 'log-title';
     const title = document.createElement('span');
-    title.textContent = record.title;
+    title.textContent = record.title ?? record.id ?? '条目';
     const tag = document.createElement('span');
     tag.className = 'chip tag';
-    if (record.type === 'decision') tag.textContent = '决策';
-    else if (record.type === 'strain') tag.textContent = '谱系';
-    else if (record.type === 'event') tag.textContent = CATEGORY_LABELS[record.category] ?? record.category;
-    else tag.textContent = record.tag;
-    head.append(title, tag);
+
+    if (record.type === 'decision') {
+      const routeChip = this._routeChip(record.route);
+      if (routeChip) head.append(title, routeChip);
+      else head.append(title, tag);
+    } else if (record.type === 'strain') {
+      tag.textContent = '谱系';
+      head.append(title, tag);
+    } else if (record.type === 'event') {
+      tag.textContent = CATEGORY_LABELS[record.category] ?? record.category ?? '事件';
+      head.append(title, tag);
+    } else {
+      tag.textContent = record.tag ?? '规则';
+      head.append(title, tag);
+    }
 
     const flavor = document.createElement('p');
     flavor.className = 'log-flavor';
-    flavor.textContent = record.flavor;
+    flavor.textContent = record.flavor ?? '';
 
     const chips = this._effectChips(record.effects);
     chips.append(...this._traitChips(record.traitEffects));
@@ -181,17 +245,31 @@ export class Interface {
       note.textContent = '扩散放大';
       chips.appendChild(note);
     }
+    if (record.type === 'event' && record.chained) {
+      const chain = document.createElement('span');
+      chain.className = 'chip chain-chip';
+      chain.textContent = '链式';
+      chips.appendChild(chain);
+      if (record.chainParent) {
+        const parent = document.createElement('span');
+        parent.className = 'chip tag';
+        parent.textContent = `父事件 ${record.chainParent}`;
+        chips.appendChild(parent);
+      }
+    }
 
     entry.append(head, flavor, chips);
     this.refs.log.appendChild(entry);
     this.refs.log.scrollTop = this.refs.log.scrollHeight;
   }
 
+  /* ---------- 仪表盘与联动渲染 ---------- */
+
   updateDashboard(state, lineage) {
     const dashboard = this.refs.dashboard;
     dashboard.innerHTML = '';
     for (const axis of this.axisMeta) {
-      const value = Math.round(state[axis.id] ?? 0);
+      const value = Math.round(finiteNumber(state[axis.id], 0));
       const metric = document.createElement('div');
       metric.className = 'metric';
 
@@ -218,7 +296,7 @@ export class Interface {
     }
 
     // 扩散度：非状态轴的辅助权衡指标 0–100
-    const reach = Math.round(state.reach ?? 30);
+    const reach = Math.round(finiteNumber(state.reach, 30));
     const reachMetric = document.createElement('div');
     reachMetric.className = 'metric reach-metric';
     const reachHead = document.createElement('div');
@@ -242,14 +320,16 @@ export class Interface {
 
     this.renderTraits(state.traits);
     this.renderNodes(state.nodes);
+    this.renderLinks(state.links);
     this.renderLineage(lineage);
+    this.renderPhaseBanner(state.phase);
   }
 
   renderTraits(traits) {
     const container = this.refs.traits;
     container.innerHTML = '';
     for (const trait of this.traitMeta) {
-      const value = Math.round(traits?.[trait.id] ?? trait.start ?? 30);
+      const value = Math.round(finiteNumber(traits?.[trait.id], trait.start ?? 30));
       const row = document.createElement('div');
       row.className = 'trait-row';
       const head = document.createElement('div');
@@ -277,15 +357,22 @@ export class Interface {
     const container = this.refs.nodes;
     container.innerHTML = '';
     const list = nodes ?? [];
+    if (list.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'pending-empty';
+      empty.textContent = '暂无群落节点。';
+      container.appendChild(empty);
+      return;
+    }
     for (const node of list) {
       const row = document.createElement('div');
       row.className = 'node-row';
       const head = document.createElement('div');
       head.className = 'node-head';
-      head.textContent = node.label;
+      head.textContent = node.label ?? node.id ?? '节点';
       row.appendChild(head);
       for (const field of ['penetration', 'openness', 'resistance']) {
-        const value = Math.round(node[field] ?? 0);
+        const value = Math.round(finiteNumber(node[field], 0));
         const mini = document.createElement('div');
         mini.className = 'mini-bar';
         const label = document.createElement('span');
@@ -308,15 +395,64 @@ export class Interface {
     }
   }
 
+  renderLinks(links) {
+    const container = this.refs.links;
+    container.innerHTML = '';
+    const list = links ?? [];
+    if (list.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'pending-empty';
+      empty.textContent = '暂无链路。';
+      container.appendChild(empty);
+      return;
+    }
+    for (const link of list) {
+      const row = document.createElement('div');
+      row.className = `link-row${link.active ? '' : ' inactive'}`;
+      const fromLabel = this.nodeById[link.from]?.label ?? link.from ?? '–';
+      const toLabel = this.nodeById[link.to]?.label ?? link.to ?? '–';
+      const endpoints = document.createElement('span');
+      endpoints.className = 'link-endpoints';
+      endpoints.textContent = `${fromLabel} ↔ ${toLabel}`;
+
+      const bar = document.createElement('div');
+      bar.className = 'bar mini';
+      const fill = document.createElement('div');
+      fill.className = 'bar-fill';
+      const flow = Math.round(finiteNumber(link.flow, 0));
+      fill.style.width = `${flow}%`;
+      fill.style.backgroundColor = link.active ? '#5ec8c9' : '#5a6472';
+      bar.appendChild(fill);
+
+      const flowValue = document.createElement('span');
+      flowValue.className = 'link-flow-value';
+      flowValue.textContent = `${flow}`;
+
+      const state = document.createElement('span');
+      state.className = 'link-state';
+      state.textContent = link.active ? '通' : '断';
+
+      row.append(endpoints, bar, flowValue, state);
+      container.appendChild(row);
+    }
+  }
+
   renderLineage(lineage) {
     const container = this.refs.lineage;
     container.innerHTML = '';
-    if (!lineage || !lineage.strains) return;
+    if (!lineage || !Array.isArray(lineage.strains) || lineage.strains.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'pending-empty';
+      empty.textContent = '暂无谱系分支。';
+      container.appendChild(empty);
+      return;
+    }
     const current = lineage.strains[lineage.current] ?? lineage.strains[0];
     const info = document.createElement('div');
     info.className = 'lineage-info';
     info.textContent = `当前：${current?.label ?? '–'} · 分支数 ${lineage.strains.length}`;
     container.appendChild(info);
+
     const chips = document.createElement('div');
     chips.className = 'chips';
     if (lineage.strains.length >= 2) {
@@ -332,7 +468,200 @@ export class Interface {
       chips.appendChild(parent);
     }
     container.appendChild(chips);
+
+    this.renderShares(lineage, this.nodeMeta);
   }
+
+  renderShares(lineage, nodes) {
+    if (!lineage || !Array.isArray(lineage.strains)) return;
+    const nodeList = nodes ?? this.nodeMeta;
+    lineage.strains.forEach((strain, index) => {
+      const card = document.createElement('div');
+      card.className = `strain-card${index === lineage.current ? ' current' : ''}`;
+
+      const head = document.createElement('div');
+      head.className = 'strain-head';
+      const name = document.createElement('span');
+      name.className = 'strain-name';
+      name.textContent = strain.label ?? strain.id ?? '分支';
+      const idChip = document.createElement('span');
+      idChip.className = 'chip tag';
+      idChip.textContent = strain.id ?? '';
+      head.append(name, idChip);
+
+      const meta = document.createElement('div');
+      meta.className = 'strain-meta';
+      const parentText = strain.parentId ? `源自 ${strain.parentId} · ` : '';
+      meta.textContent = `${parentText}出生回合 ${strain.bornTurn ?? '–'}`;
+
+      const traitSummary = this._traitSummary(strain.traits);
+      if (traitSummary) meta.appendChild(document.createTextNode(` · ${traitSummary}`));
+
+      card.append(head, meta);
+
+      const shares = strain.shares ?? {};
+      for (const node of nodeList) {
+        const share = Math.round(finiteNumber(shares[node.id], 0));
+        const row = document.createElement('div');
+        row.className = 'share-row';
+        const label = document.createElement('span');
+        label.className = 'share-label';
+        label.textContent = node.label ?? node.id;
+        const bar = document.createElement('div');
+        bar.className = 'bar mini';
+        const fill = document.createElement('div');
+        fill.className = 'bar-fill';
+        fill.style.width = `${share}%`;
+        fill.style.backgroundColor = index === 0 ? '#b48cf2' : '#6db7f5';
+        bar.appendChild(fill);
+        const value = document.createElement('span');
+        value.className = 'share-value';
+        value.textContent = `${share}`;
+        row.append(label, bar, value);
+        card.appendChild(row);
+      }
+      this.refs.lineage.appendChild(card);
+    });
+  }
+
+  _traitSummary(traits) {
+    const entries = Object.entries(traits ?? {});
+    if (entries.length === 0) return '';
+    return entries
+      .map(([tid, value]) => `${this.traitById[tid]?.label ?? tid} ${Math.round(finiteNumber(value, 0))}`)
+      .join(' · ');
+  }
+
+  /* ---------- 阶段横幅 ---------- */
+
+  renderPhaseBanner(phaseId) {
+    const meta = this.phaseById[phaseId] ?? PHASE_FALLBACK;
+    const chip = this.refs.phaseChip;
+    const label = this.refs.phaseLabel;
+    const desc = this.refs.phaseDesc;
+    chip.textContent = meta.label ?? '阶段';
+    chip.style.backgroundColor = meta.color ?? PHASE_FALLBACK.color;
+    chip.style.color = '#14100a';
+    label.textContent = meta.label ?? '阶段';
+    desc.textContent = meta.desc ?? PHASE_FALLBACK.desc;
+    this.refs.phaseBanner?.style.setProperty('border-color', meta.color ?? PHASE_FALLBACK.color);
+  }
+
+  /* ---------- 待生效链式事件 ---------- */
+
+  renderPending(pendingEvents) {
+    const container = this.refs.pendingList;
+    container.innerHTML = '';
+    const list = pendingEvents ?? [];
+    if (list.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'pending-empty';
+      empty.textContent = '当前没有待生效的链式事件。';
+      container.appendChild(empty);
+      return;
+    }
+    for (const pending of list) {
+      const row = document.createElement('div');
+      row.className = 'pending-row';
+      const due = document.createElement('span');
+      due.className = 'pending-due';
+      due.textContent = `第 ${pending.dueTurn ?? '–'} 回合`;
+      const event = document.createElement('span');
+      event.className = 'pending-event';
+      event.textContent = pending.eventId ?? '事件';
+      const parent = document.createElement('span');
+      parent.className = 'pending-parent';
+      parent.textContent = pending.parentEventId ? `父 ${pending.parentEventId}` : '';
+      row.append(due, event, parent);
+      container.appendChild(row);
+    }
+  }
+
+  /* ---------- 历史曲线 ---------- */
+
+  renderHistoryChart(history) {
+    const container = this.refs.historyChart;
+    container.innerHTML = '';
+    const list = Array.isArray(history) ? history : [];
+    if (list.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'chart-empty';
+      empty.textContent = '暂无历史回合记录，曲线将在第一轮结算后生成。';
+      container.appendChild(empty);
+      return;
+    }
+
+    const W = 280;
+    const H = 132;
+    const padX = 14;
+    const padY = 12;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '五轴历史趋势折线图');
+
+    const maxIndex = Math.max(0, list.length - 1);
+    const xAt = (i) => padX + (i / Math.max(1, maxIndex)) * (W - padX * 2);
+    const yAt = (v) => padY + (1 - finiteNumber(v, 50) / 100) * (H - padY * 2);
+
+    // 横向参考网格
+    for (const ratio of [0.25, 0.5, 0.75]) {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', padX);
+      line.setAttribute('x2', W - padX);
+      line.setAttribute('y1', padY + ratio * (H - padY * 2));
+      line.setAttribute('y2', line.getAttribute('y1'));
+      line.setAttribute('stroke', 'rgba(255,255,255,0.08)');
+      line.setAttribute('stroke-width', '1');
+      svg.appendChild(line);
+    }
+
+    for (const axis of this.axisMeta) {
+      const points = list.map((entry, i) => {
+        const value = finiteNumber(entry.axes?.[axis.id], 50);
+        return `${xAt(i).toFixed(1)},${yAt(value).toFixed(1)}`;
+      }).join(' ');
+      const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      polyline.setAttribute('points', points);
+      polyline.setAttribute('fill', 'none');
+      polyline.setAttribute('stroke', axis.color);
+      polyline.setAttribute('stroke-width', '2');
+      polyline.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(polyline);
+    }
+
+    // 回合刻度
+    list.forEach((entry, i) => {
+      if (i !== 0 && i !== maxIndex) return;
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', xAt(i));
+      label.setAttribute('y', H - 2);
+      label.setAttribute('font-size', '9');
+      label.setAttribute('fill', '#9aa7b8');
+      label.setAttribute('text-anchor', i === 0 ? 'start' : 'end');
+      label.textContent = `T${entry.turn ?? i + 1}`;
+      svg.appendChild(label);
+    });
+
+    container.appendChild(svg);
+
+    const legend = document.createElement('div');
+    legend.className = 'chart-legend';
+    for (const axis of this.axisMeta) {
+      const item = document.createElement('span');
+      item.className = 'legend-item';
+      const swatch = document.createElement('span');
+      swatch.className = 'legend-swatch';
+      swatch.style.backgroundColor = axis.color;
+      const name = document.createElement('span');
+      name.textContent = axis.label;
+      item.append(swatch, name);
+      legend.appendChild(item);
+    }
+    container.appendChild(legend);
+  }
+
+  /* ---------- 覆盖层 ---------- */
 
   showStart(history) {
     this.lastHistory = history;
@@ -341,12 +670,12 @@ export class Interface {
     this.renderHistory(this.refs.startHistory, history);
   }
 
-  showEnding(ending, state, history, lineage, markers) {
+  showEnding(ending, state, history, lineage, markers, extras) {
     this.lastHistory = history;
     this.refs.startOverlay.classList.add('hidden');
     this.refs.endingOverlay.classList.remove('hidden');
-    this.refs.endingTitle.textContent = ending.title;
-    this.refs.endingFlavor.textContent = ending.flavor;
+    this.refs.endingTitle.textContent = ending.title ?? '结局';
+    this.refs.endingFlavor.textContent = ending.flavor ?? '';
 
     const stats = this.refs.endingStats;
     stats.innerHTML = '';
@@ -359,7 +688,7 @@ export class Interface {
       const value = document.createElement('div');
       value.className = 'stat-value';
       value.style.color = axis.color;
-      value.textContent = Math.round(state[axis.id] ?? 0);
+      value.textContent = Math.round(finiteNumber(state[axis.id], 0));
       cell.append(label, value);
       stats.appendChild(cell);
     }
@@ -367,16 +696,38 @@ export class Interface {
     const meta = this.refs.endingMeta;
     meta.innerHTML = '';
     const strainCount = lineage?.strains?.length ?? 1;
-    const metaLine = document.createElement('div');
-    metaLine.className = 'lineage-info';
-    metaLine.textContent = `分支数 ${strainCount}`;
-    meta.appendChild(metaLine);
+
+    const phaseMeta = this.phaseById[extras?.phase] ?? null;
+    const phaseLine = document.createElement('div');
+    phaseLine.className = 'lineage-info';
+    phaseLine.textContent = `结束阶段：${phaseMeta?.label ?? extras?.phase ?? '–'} · 分支数 ${strainCount}`;
+    meta.appendChild(phaseLine);
+
     const chips = document.createElement('div');
     chips.className = 'chips';
+    if (phaseMeta) {
+      const phaseChip = document.createElement('span');
+      phaseChip.className = 'chip tag';
+      phaseChip.textContent = phaseMeta.label;
+      chips.appendChild(phaseChip);
+    }
     for (const marker of markers ?? []) {
       const chip = document.createElement('span');
       chip.className = 'chip strain';
       chip.textContent = marker;
+      chips.appendChild(chip);
+    }
+
+    // 路线分布统计（来自历史快照）
+    const routeCount = new Map();
+    for (const entry of extras?.history ?? []) {
+      if (!entry.route) continue;
+      routeCount.set(entry.route, (routeCount.get(entry.route) ?? 0) + 1);
+    }
+    for (const [route, count] of routeCount) {
+      const chip = document.createElement('span');
+      chip.className = 'chip tag';
+      chip.textContent = `${ROUTE_LABELS[route] ?? route} ×${count}`;
       chips.appendChild(chip);
     }
     meta.appendChild(chips);
@@ -420,9 +771,9 @@ export class Interface {
       const row = document.createElement('tr');
       const cells = [
         String(index + 1),
-        entry.endingTitle,
-        ...this.axisMeta.map((a) => String(Math.round(entry.state?.[a.id] ?? 0))),
-        String(entry.turn),
+        entry.endingTitle ?? '–',
+        ...this.axisMeta.map((a) => String(Math.round(finiteNumber(entry.state?.[a.id], 0)))),
+        String(entry.turn ?? '–'),
       ];
       cells.forEach((text) => {
         const td = document.createElement('td');

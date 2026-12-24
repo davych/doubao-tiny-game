@@ -35,11 +35,18 @@ function saveHistory(entry) {
 const refs = {
   turnBadge: document.getElementById('turn-badge'),
   seedBadge: document.getElementById('seed-badge'),
+  phaseBanner: document.getElementById('phase-banner'),
+  phaseChip: document.getElementById('phase-chip'),
+  phaseLabel: document.getElementById('phase-label'),
+  phaseDesc: document.getElementById('phase-desc'),
   decisionList: document.getElementById('decision-list'),
   dashboard: document.getElementById('dashboard'),
   traits: document.getElementById('traits'),
   nodes: document.getElementById('nodes'),
+  links: document.getElementById('links'),
   lineage: document.getElementById('lineage'),
+  pendingList: document.getElementById('pending-list'),
+  historyChart: document.getElementById('history-chart'),
   log: document.getElementById('log'),
   startOverlay: document.getElementById('start-overlay'),
   startBtn: document.getElementById('start-btn'),
@@ -75,13 +82,20 @@ async function boot() {
     return Math.floor(Math.random() * 2147483647);
   }
 
+  function refreshState() {
+    ui.updateDashboard(engine.state, engine.lineage);
+    ui.renderPending(engine.pendingEvents);
+    ui.renderHistoryChart(engine.history);
+    world.setState(engine.state, null, engine.lineage);
+  }
+
   function startRun() {
     engine.reset(randomSeed());
     ui.reset();
     ui.hideOverlays();
     ui.setSeed(engine.seed);
     ui.setTurn(engine.turn, engine.totalTurns);
-    world.setState(engine.state);
+    refreshState();
     renderDecisionHand();
   }
 
@@ -97,15 +111,13 @@ async function boot() {
     engine.applyDecision(decisionId);
     const decisionRecord = engine.log[engine.log.length - 1];
     ui.appendEntry(decisionRecord);
-    ui.updateDashboard(engine.state, engine.lineage);
-    world.setState(engine.state);
+    refreshState();
     await delay(500);
 
     const records = engine.settle();
     for (const record of records) {
       ui.appendEntry(record);
-      ui.updateDashboard(engine.state, engine.lineage);
-      world.setState(engine.state);
+      refreshState();
       await delay(550);
     }
 
@@ -122,7 +134,7 @@ async function boot() {
   }
 
   function finishRun(ending) {
-    world.setState(engine.state, ending.palette);
+    world.setState(engine.state, ending.palette, engine.lineage);
     const snapshot = engine.snapshot();
     const history = saveHistory({
       date: new Date().toISOString(),
@@ -132,7 +144,10 @@ async function boot() {
       turn: snapshot.turn,
       state: { ...snapshot.state },
     });
-    ui.showEnding(ending, engine.state, history, engine.lineage, snapshot.markers);
+    ui.showEnding(ending, engine.state, history, engine.lineage, snapshot.markers, {
+      phase: engine.state.phase,
+      history: engine.history,
+    });
   }
 
   ui.showStart(loadHistory());
@@ -141,5 +156,9 @@ async function boot() {
 boot().catch((error) => {
   console.error('启动失败：', error);
   refs.startOverlay.classList.remove('hidden');
-  refs.startHistory.innerHTML = `<p class="history-empty">页面初始化失败：${error.message}</p>`;
+  refs.startHistory.innerHTML = '';
+  const empty = document.createElement('p');
+  empty.className = 'history-empty';
+  empty.textContent = `页面初始化失败：${error.message}`;
+  refs.startHistory.appendChild(empty);
 });

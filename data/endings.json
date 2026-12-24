@@ -46,6 +46,7 @@
       "palette": "crimson",
       "flavor": "分歧压力持续居高，秩序在对峙边缘勉强维持；平衡随时可能被打破。",
       "condition": {
+        "phase": "confrontation",
         "all": {
           "tension": { "min": 70 },
           "stability": { "max": 40 }
@@ -58,6 +59,7 @@
       "palette": "ash",
       "flavor": "秩序与认同先后走低，公共生活失去支撑，群体走向松散与失序。",
       "condition": {
+        "phase": "decline",
         "all": {
           "stability": { "min": 0, "max": 35 },
           "cohesion": { "min": 0, "max": 45 }
