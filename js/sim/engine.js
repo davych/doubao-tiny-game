@@ -29,6 +29,8 @@ export const KNOWN_MARKERS = [
   'confrontationPressure',
   'matureSteady',
   'declining',
+  'routeSpecialist',
+  'broadReach',
 ];
 
 function matchRange(value, range) {
@@ -136,6 +138,14 @@ export class CivEngine {
       current: 0,
     };
 
+    // 路线长期倾向：选择某条路线后累积留存，不随回合偏置清空；驱动事件池倾向与结局条件。
+    this.state.routeAffinity = {};
+    for (const rid of this.routeIds) this.state.routeAffinity[rid] = 0;
+    // 持续节点压力：路线选择留下的累计节点偏置，每回合按衰减系数回落。
+    this.state.routePressure = { penetration: 0, openness: 0, resistance: 0 };
+    // 上一轮决策的路线轨迹（供界面展示“选择—节点变化—后续事件”的因果线索，纯确定性记录）。
+    this.state.routeTrail = null;
+
     this.history = [];
     this.remainingDecisions = [...this.decisions];
     this.log = [];
@@ -193,6 +203,23 @@ export class CivEngine {
     this.currentBias.categories = { ...(routeMod.categoryBias ?? {}), ...(decision.bias?.categories ?? {}) };
     this.currentBias.nodePressure = { ...(routeMod.nodePressure ?? {}) };
 
+    // 长期后果：路线倾向留存累积；节点压力累计进入持久压力层，逐回合衰减作用于节点。
+    const legacyCfg = this.axesCfg.legacy ?? {};
+    const gain = legacyCfg.affinityGain ?? 1;
+    if (route) {
+      this.state.routeAffinity[route] = (this.state.routeAffinity[route] ?? 0) + gain;
+    }
+    for (const [field, delta] of Object.entries(routeMod.nodePressure ?? {})) {
+      if (!['penetration', 'openness', 'resistance'].includes(field)) continue;
+      this.state.routePressure[field] = clamp((this.state.routePressure[field] ?? 0) + delta, -30, 30);
+    }
+    this.state.routeTrail = {
+      route,
+      turn: this.turn,
+      decisionId: decision.id,
+      title: decision.title,
+    };
+
     const record = {
       type: 'decision',
       turn: this.turn,
@@ -222,7 +249,35 @@ export class CivEngine {
   eventWeight(event) {
     const categoryBias = this.currentBias.categories[event.category] ?? 0;
     const tagBias = this.currentBias.tags[event.tag] ?? 0;
-    return Math.max(0, event.weight + categoryBias + tagBias);
+    // 持久路线倾向：历史选择积累的路线类别偏置持续加权事件池，强度随倾向等级封顶。
+    const legacyCfg = this.axesCfg.legacy ?? {};
+    const bonusPer = legacyCfg.affinityBonusPer ?? 0.5;
+    let affinityBonus = 0;
+    for (const [rid, count] of Object.entries(this.state.routeAffinity ?? {})) {
+      const catBias = this.axesCfg.routeModifiers?.[rid]?.categoryBias ?? {};
+      affinityBonus += (catBias[event.category] ?? 0) * Math.min(count, 4) * bonusPer;
+    }
+    return Math.max(0, event.weight + categoryBias + tagBias + affinityBonus);
+  }
+
+  /** 持久压力逐回合衰减，避免路线选择造成单向累积失控。 */
+  _decayPressure() {
+    const decay = clamp(this.axesCfg.legacy?.pressureDecay ?? 0.15, 0, 1);
+    for (const field of Object.keys(this.state.routePressure ?? {})) {
+      const value = this.state.routePressure[field] ?? 0;
+      this.state.routePressure[field] = Math.round(value * (1 - decay));
+    }
+  }
+
+  /** 将残留持久压力作用到全部节点，体现路线选择对节点倾向的长期影响。 */
+  _applyPersistentPressure() {
+    const pressure = this.state.routePressure ?? {};
+    for (const node of this.state.nodes ?? []) {
+      for (const field of ['penetration', 'openness', 'resistance']) {
+        const delta = Math.round(pressure[field] ?? 0);
+        if (delta !== 0) node[field] = clamp(node[field] + delta, 0, 100);
+      }
+    }
   }
 
   /** 扩散度对规则效果幅度的双向放大：扩散越高，收益与代价同步被放大 */
@@ -294,8 +349,10 @@ export class CivEngine {
       records.push(record);
     }
 
-    // 2. 节点传播阶段推进（含链路渗透流动）
+    // 2. 节点传播阶段推进（含链路渗透流动；路线持久压力衰减后作用于节点）
     this._propagateNodes();
+    this._decayPressure();
+    this._applyPersistentPressure();
     this._computeLinks();
     this._propagateLinks();
 
@@ -423,6 +480,13 @@ export class CivEngine {
           if (value === undefined) return false;
           if (!matchRange(value, range)) return false;
         }
+      }
+    }
+    if (c.routes) {
+      const affinity = this.state.routeAffinity ?? {};
+      for (const [rid, range] of Object.entries(c.routes)) {
+        if (!this.routeIds.has(rid)) return false;
+        if (!matchRange(affinity[rid] ?? 0, range)) return false;
       }
     }
     return true;
@@ -698,6 +762,11 @@ export class CivEngine {
     if (this.state.phase === 'mature') markers.add('matureSteady');
     if (this.state.phase === 'decline') markers.add('declining');
 
+    const affinityEntries = Object.entries(this.state.routeAffinity ?? {});
+    if (affinityEntries.some(([, count]) => count >= 3)) markers.add('routeSpecialist');
+    const distinctRoutes = affinityEntries.filter(([, count]) => count > 0).length;
+    if (distinctRoutes >= 3) markers.add('broadReach');
+
     return [...markers];
   }
 
@@ -726,6 +795,9 @@ export class CivEngine {
       strainId: current?.id ?? null,
       events: eventsThisTurn.map((e) => e.id),
       markers: this.computeMarkers(),
+      routeAffinity: { ...(this.state.routeAffinity ?? {}) },
+      routePressure: { ...(this.state.routePressure ?? {}) },
+      routeTrail: this.state.routeTrail,
     });
   }
 
@@ -738,6 +810,13 @@ export class CivEngine {
         if (!wanted.includes(this.state.phase)) continue;
       }
       if (!matchCondition(this.state, ending.condition.all)) continue;
+      if (ending.condition.routes) {
+        const affinity = this.state.routeAffinity ?? {};
+        const routesOk = Object.entries(ending.condition.routes).every(([rid, range]) =>
+          this.routeIds.has(rid) && matchRange(affinity[rid] ?? 0, range),
+        );
+        if (!routesOk) continue;
+      }
       if (ending.markers && ending.markers.length > 0) {
         const ok = ending.markers.every((mk) => markers.includes(mk));
         if (!ok) continue;

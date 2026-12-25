@@ -315,5 +315,10 @@
     "splitAdaptability": 70,
     "maxStrains": 2,
     "inheritModifiers": { "adaptability": -8, "spread": 5 }
+  },
+  "legacy": {
+    "affinityGain": 1,
+    "pressureDecay": 0.15,
+    "affinityBonusPer": 0.5
   }
 }

@@ -24,7 +24,8 @@
           "cohesion": { "min": 70 },
           "stability": { "min": 55 },
           "resilience": { "min": 55 }
-        }
+        },
+        "routes": { "integrate": { "min": 1 } }
       }
     },
     {
@@ -37,7 +38,8 @@
           "resilience": { "min": 70 },
           "tension": { "min": 40 },
           "prosperity": { "max": 60 }
-        }
+        },
+        "routes": { "stealth": { "min": 1 } }
       }
     },
     {

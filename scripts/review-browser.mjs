@@ -31,6 +31,14 @@ function attachListeners(page, bucket) {
   page.on('response', (res) => { if (res.status() >= 400) bucket.failed.push(`${res.status()} ${res.url()}`); });
 }
 
+// 折叠面板：审查截图按需展开对应分区；DOM 计数与选择器契约不变。
+async function openPanel(page, panelId) {
+  await page.evaluate((pid) => {
+    const el = document.getElementById(pid);
+    if (el && el.tagName === 'DETAILS') el.open = true;
+  }, panelId);
+}
+
 // ---------- 常规会话 ----------
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const page = await ctx.newPage();
@@ -83,6 +91,7 @@ void routeBadgeBefore;
 
 // T04 规则结算日志条目与变动 chips
 await page.waitForTimeout(1300);
+await openPanel(page, 'log-panel');
 const ruleEntries = await page.locator('.log-entry.rule').count();
 const ruleChips = await page.locator('.log-entry.rule .chip').count();
 await page.screenshot({ path: `${OUT}/test-04-rule-settle-log.png` });
@@ -128,6 +137,7 @@ if (eventCount >= 1) {
 }
 
 // T06 特质面板：四条数值 0–100
+await openPanel(page, 'traits-panel');
 await page.locator('#traits').scrollIntoViewIfNeeded();
 await page.waitForTimeout(200);
 await page.screenshot({ path: `${OUT}/test-06-traits-panel.png` });
@@ -137,6 +147,7 @@ log(`T06 traits-panel: values=${JSON.stringify(traitValues)} inRange=${traitsOk}
 if (!traitsOk) fail(`T06 特质数值越界或非有限: ${JSON.stringify(traitValues)}`);
 
 // T07 节点网络面板：每节点三字段 0–100；链路面板 #links 条目数 = 配置 links 数
+await openPanel(page, 'nodes-panel');
 await page.locator('#nodes').scrollIntoViewIfNeeded();
 await page.waitForTimeout(200);
 await page.screenshot({ path: `${OUT}/test-07-nodes-network.png` });
@@ -161,6 +172,7 @@ if (!linksOk) fail(`T07 链路条目缺少端点 / 状态 / 合法 flow: ${JSON.
 if (!mapOk) fail(`T07 地图节点或反馈文案缺失: nodes=${mapNodeCount} feedback=${JSON.stringify(mapFeedback)}`);
 
 // T08 谱系面板（分裂前）：初代单分支
+await openPanel(page, 'lineage-panel');
 await page.locator('#lineage').scrollIntoViewIfNeeded();
 await page.waitForTimeout(200);
 const lineageBefore = (await page.locator('#lineage .lineage-info').textContent()).trim();
@@ -237,6 +249,7 @@ log(`T11 restart-history: endingHistoryRows=${historyRows} startHistoryRows=${st
 if (historyRows < 1) fail('T11 结局历史对比表无数据行');
 
 // T12 边界钳制：仪表盘 + 特质 + 节点读数全部 0–100、无 NaN
+await openPanel(page, 'dashboard-panel');
 const dashboardRaw = await page.$$eval('#dashboard .metric .value', (els) => els.map((e) => e.textContent.trim()));
 const dashboardValues = dashboardRaw.map(Number);
 const dashboardOk = dashboardValues.every((v) => Number.isFinite(v) && v >= 0 && v <= 100);
@@ -303,6 +316,7 @@ const pendingInfo = await page.evaluate(() => {
     parent: first?.querySelector('.pending-parent')?.textContent?.trim() ?? '',
   };
 });
+await openPanel(page, 'pending-panel');
 await page.locator('#pending-panel').scrollIntoViewIfNeeded();
 await page.waitForTimeout(200);
 await page.screenshot({ path: `${OUT}/test-18-pending-list.png` });
@@ -318,6 +332,7 @@ const chartInfo = await page.evaluate(() => {
   const paths = svg ? svg.querySelectorAll('path').length : 0;
   return { hasSvg: !!svg, polylines, paths, historyLen: window.civEngine?.history?.length ?? 0 };
 });
+await openPanel(page, 'history-panel');
 await page.locator('#history-panel').scrollIntoViewIfNeeded();
 await page.waitForTimeout(200);
 await page.screenshot({ path: `${OUT}/test-19-history-chart.png` });

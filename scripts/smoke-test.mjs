@@ -35,7 +35,7 @@ function playout(engine) {
 function snapshotFinite(snap) {
   const s = snap.state;
   const axesOk = Object.entries(s)
-    .filter(([k]) => !['reach', 'traits', 'nodes', 'links', 'phase'].includes(k))
+    .filter(([k]) => !['reach', 'traits', 'nodes', 'links', 'phase', 'routeAffinity', 'routePressure', 'routeTrail'].includes(k))
     .every(([, v]) => Number.isFinite(v) && v >= 0 && v <= 100);
   const reachOk = Number.isFinite(s.reach) && s.reach >= 0 && s.reach <= 100;
   const traitsOk = Object.values(s.traits ?? {}).every((v) => Number.isFinite(v) && v >= 0 && v <= 100);
@@ -121,6 +121,33 @@ assert(decisionRecord.route === picked.route, '决策日志条目 route 与决�
 assert(routeSnap.history[routeSnap.history.length - 1].route === picked.route, '历史快照未记录本轮路线');
 console.log(`决策路线断言通过（route=${picked.route}）`);
 
+// 长期路线倾向：affinity 随决策累积并在 settle 后留存；路线门槛事件按 affinity 门控；新轨迹标记可推出。
+const legacyProbe = new CivEngine(config, 21);
+const legacyPick = legacyProbe.availableDecisions()[0];
+legacyProbe.applyDecision(legacyPick.id);
+const affinityBefore = { ...legacyProbe.state.routeAffinity };
+legacyProbe.settle();
+const affinityAfter = legacyProbe.state.routeAffinity;
+assert(affinityAfter[legacyPick.route] === affinityBefore[legacyPick.route], '路线倾向在 settle 后被清空，未长期留存');
+assert(Object.values(affinityAfter).every((v) => Number.isFinite(v) && v >= 0), '路线倾向存在非有限或负值');
+assert(Number.isFinite(legacyProbe.state.routePressure.openness) && Number.isFinite(legacyProbe.state.routePressure.penetration), '持久压力字段存在非有限值');
+
+const adaptEvent = legacyProbe.events.find((e) => e.id === 'ev_rare_specialist');
+assert(adaptEvent, '路线门槛事件 ev_rare_specialist 未载入配置');
+legacyProbe.turn = 3;
+legacyProbe.state.traits.adaptability = 50;
+legacyProbe.state.routeAffinity.adapt = 1;
+const blockedMatch = legacyProbe._eventMatches(adaptEvent);
+legacyProbe.state.routeAffinity.adapt = 2;
+const openedMatch = legacyProbe._eventMatches(adaptEvent);
+assert(!blockedMatch && openedMatch, '路线门槛事件条件未按 affinity 正确门控');
+
+legacyProbe.state.routeAffinity = { expansion: 3, stealth: 0, fortify: 0, adapt: 0, integrate: 0 };
+assert(legacyProbe.computeMarkers().includes('routeSpecialist'), 'routeSpecialist 标记未在单一路线高倾向时出现');
+legacyProbe.state.routeAffinity = { expansion: 1, stealth: 1, fortify: 1, adapt: 0, integrate: 0 };
+assert(legacyProbe.computeMarkers().includes('broadReach'), 'broadReach 标记未在三条路线并进时出现');
+console.log('长期路线倾向 / 路线门槛事件 / 路线轨迹标记断言通过');
+
 // 事件条件门控：条件不满足的事件不得被抽中。
 const blocked = {
   id: 'ev_blocked',
@@ -192,8 +219,12 @@ for (const ending of config.endings.endings) {
   for (const axis of config.axes.axes) state[axis.id] = 50;
   state.reach = 30;
   state.phase = ending.condition.phase ?? 'latent';
+  state.routeAffinity = {};
   for (const [axis, range] of Object.entries(ending.condition.all)) {
     state[axis] = range.min ?? range.max ?? 50;
+  }
+  for (const [rid, range] of Object.entries(ending.condition.routes ?? {})) {
+    state.routeAffinity[rid] = range.min ?? 1;
   }
   probe.state = state;
   probe.ending = null;

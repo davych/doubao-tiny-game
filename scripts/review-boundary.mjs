@@ -15,7 +15,7 @@ const report = (id, title, status, detail) => results.push({ id, title, status, 
 function stateFinite(snap) {
   const state = snap.state;
   const axesOk = Object.entries(state)
-    .filter(([k]) => !['reach', 'traits', 'nodes', 'links', 'phase'].includes(k))
+    .filter(([k]) => !['reach', 'traits', 'nodes', 'links', 'phase', 'routeAffinity', 'routePressure', 'routeTrail'].includes(k))
     .every(([, v]) => Number.isFinite(v));
   const reachOk = Number.isFinite(state.reach);
   const traitsOk = Object.values(state.traits ?? {}).every((v) => Number.isFinite(v));
@@ -70,7 +70,7 @@ function sharesSelfConsistent(snap) {
   e.applyReach(-999);
 
   const axesOk = Object.entries(e.state)
-    .filter(([k]) => !['reach', 'traits', 'nodes', 'links', 'phase'].includes(k))
+    .filter(([k]) => !['reach', 'traits', 'nodes', 'links', 'phase', 'routeAffinity', 'routePressure', 'routeTrail'].includes(k))
     .every(([, v]) => v >= 0 && v <= 100 && Number.isFinite(v));
   const reachOk = e.state.reach >= 0 && e.state.reach <= 100;
   const traitsOk = Object.values(e.state.traits).every((v) => v >= 0 && v <= 100 && Number.isFinite(v));

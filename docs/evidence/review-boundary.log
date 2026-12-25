@@ -4,7 +4,7 @@ PASS	B3	空事件池不崩溃、不产生事件	crashed=false eventCount=0
 PASS	B4	零权重事件池返回 null	picked=null
 PASS	B5	决策卡用尽后的行为	剩余手牌=0；对未知/已用尽决策显式抛错=true（决策卡不存在或已用尽: d_market，非静默损坏）
 PASS	B6	结局条件重叠与数组顺序优先	各结局条件互不重叠
-PASS	B7	400 局对局无崩溃 / 无 NaN / 份额自洽 / 回合不越界	bad=0 tally={"e_common":152,"e_balanced":179,"e_standoff":50,"e_peak":11,"e_steadfast":8}
+PASS	B7	400 局对局无崩溃 / 无 NaN / 份额自洽 / 回合不越界	bad=0 tally={"e_peak":13,"e_balanced":190,"e_common":135,"e_standoff":57,"e_steadfast":5}
 PASS	B8	谱系分裂不超过 maxStrains	over=0 maxStrains=2
 PASS	B9	条件不满足的事件不进入抽取池	blockedSeen=false
 PASS	B10	history 长度与回合结算次数一致	history=8 settles=8

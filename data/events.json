@@ -330,6 +330,42 @@
       "effects": { "stability": 5, "prosperity": -3 },
       "traitEffects": { "adaptability": 3, "spread": 1 },
       "nodeEffects": { "n1": { "openness": 3, "resistance": -2 } }
+    },
+    {
+      "id": "ev_rare_specialist",
+      "title": "专长路线成形",
+      "flavor": "反复选择的应对方式沉淀为稳定传统，流程趋于纯熟；专注也让其余方向的尝试相应减少。",
+      "category": "mutation",
+      "tag": "scholarship",
+      "weight": 1.5,
+      "reach": 0,
+      "conditions": {
+        "minTurn": 3,
+        "maxTurn": 8,
+        "routes": { "adapt": { "min": 2 } },
+        "traits": { "adaptability": { "min": 40 } }
+      },
+      "effects": { "resilience": 5, "cohesion": -3 },
+      "traitEffects": { "adaptability": 3, "spread": -2 },
+      "nodeEffects": { "n4": { "openness": 3 } }
+    },
+    {
+      "id": "ev_rare_align",
+      "title": "互信约定稳固",
+      "flavor": "持续的往来约定形成稳定默契，群体纽带收紧；对外的独立腾挪空间随之收窄。",
+      "category": "opportunity",
+      "tag": "festival",
+      "weight": 1.5,
+      "reach": 2,
+      "conditions": {
+        "minTurn": 3,
+        "maxTurn": 8,
+        "routes": { "integrate": { "min": 2 } },
+        "traits": { "adaptability": { "min": 35 } }
+      },
+      "effects": { "cohesion": 5, "stability": -2 },
+      "traitEffects": { "adaptability": 2, "concealment": -1 },
+      "nodeEffects": { "n3": { "openness": 3, "penetration": 2 } }
     }
   ]
 }

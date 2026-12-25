@@ -1,17 +1,17 @@
 T01 first-load: overlay=visible errors=0 failed=0
-T02 start-game: turn=1 / 8 seed=1683996471 cards=12 traits=4 nodes=20 nodesCfg=20 lineage=1 banner=true
+T02 start-game: turn=1 / 8 seed=406860877 cards=12 traits=4 nodes=20 nodesCfg=20 lineage=1 banner=true
 T03 decision-click: decisionEntries=1 stateChanged=true routeBadges=12
-T04 rule-settle-log: ruleEntries=2 chips=11
+T04 rule-settle-log: ruleEntries=2 chips=10
 T05 event-entry: eventEntries=1 chips=8 category=传播 chained=0 chainParent=0 turnsPlayed=1 info={"chained":null}
-T06 traits-panel: values=[42,27,30,32] inRange=true
+T06 traits-panel: values=[40,27,30,34] inRange=true
 T07 nodes-network: nodeCount=20 nodeValues=60 inRange=true links=35 linksConfig=35 linksOk=true mapNodes=20 mapFeedback=20 mapOk=true
 T08 lineage-preset: info=当前：初代谱系 · 分支数 1 strainCards=1
 T09 strain-split: ok=true strains=2 strainEntries=1 splitChips=1 shareRows=40 shareSelfConsistent=true record=strain_2
-T10 ending-markers: ending=凝聚共同体 markerChips=5 statCells=5 meta=结束阶段：潜伏 · 分支数 2潜伏splitresilientPersist拓展 ×1固守 ×2
+T10 ending-markers: ending=凝聚共同体 markerChips=8 statCells=5 meta=结束阶段：潜伏 · 分支数 2潜伏splitresilientPersistbroadReach拓展 ×1固守 ×2应变 ×1融合 ×1
 T11 restart-history: endingHistoryRows=1 startHistoryRows=1
-T12 boundary-clamp: dashboard=["64","73","62","65","57","44"] inRange=true traitsOk=true nodesOk=true
+T12 boundary-clamp: dashboard=["88","90","55","73","53","60"] inRange=true traitsOk=true nodesOk=true
 T13 extreme-combination: cardsPlayed=12 appAlive=1 errors=0
-T16 phase-banner: {"phase":"mature","label":"成熟","desc":"繁荣、凝聚与稳定相互支撑，紧张感回落，进入稳态。","chipColor":"rgb(123, 216, 143)","bannerBorder":"rgb(123, 216, 143)"} bannerOk=true
+T16 phase-banner: {"phase":"latent","label":"潜伏","desc":"扩散尚浅、结构平稳，往来与认同都处于积累初期。","chipColor":"rgb(143, 163, 199)","bannerBorder":"rgb(143, 163, 199)"} bannerOk=true
 T17 pending-list: {"ok":true,"rowCount":1,"due":"第 4 回合","event":"ev_spread_word","parent":"父 ev_spread_routes"} pendingOk=true
 T18 history-chart: {"hasSvg":true,"polylines":5,"paths":0,"historyLen":2} chartOk=true
 T14 narrow-layout: width=420 scrollWidth=420 clientWidth=420 panels=7 noOverflow=true errors=0

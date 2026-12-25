@@ -36,71 +36,94 @@
       </div>
     </section>
 
+    <!-- 精简局势条：只呈现当前局势概要与路线延续线索；详细数值默认收进下方折叠分区 -->
+    <section id="situation-strip" class="situation-strip" aria-label="当前局势概要">
+      <div id="situation-pips" class="situation-pips" aria-hidden="true"></div>
+      <div class="situation-main">
+        <span id="situation-summary" class="situation-summary">局势稳定</span>
+        <span id="situation-trail" class="situation-trail"></span>
+      </div>
+    </section>
+
     <main id="layout">
       <aside id="left-column" class="column">
-        <section class="panel" id="dashboard-panel">
-          <header class="panel-head">
+        <details class="detail-section" id="dashboard-panel">
+          <summary class="detail-summary">
             <span class="panel-eyebrow" aria-hidden="true"></span>
-            <h2 class="panel-title">状态仪表盘</h2>
-          </header>
-          <div id="dashboard"></div>
-        </section>
+            <h2 class="panel-title">状态概览</h2>
+          </summary>
+          <section class="panel detail-body">
+            <div id="dashboard"></div>
+          </section>
+        </details>
 
-        <section class="panel" id="traits-panel">
-          <header class="panel-head">
+        <details class="detail-section" id="traits-panel">
+          <summary class="detail-summary">
             <span class="panel-eyebrow" aria-hidden="true"></span>
             <h2 class="panel-title">抽象特质</h2>
-          </header>
-          <div id="traits"></div>
-        </section>
+          </summary>
+          <section class="panel detail-body">
+            <div id="traits"></div>
+          </section>
+        </details>
 
-        <section class="panel" id="history-panel">
-          <header class="panel-head">
+        <details class="detail-section" id="history-panel">
+          <summary class="detail-summary">
             <span class="panel-eyebrow" aria-hidden="true"></span>
             <h2 class="panel-title">历史曲线</h2>
-          </header>
-          <div id="history-chart" class="history-chart"></div>
-        </section>
+          </summary>
+          <section class="panel detail-body">
+            <div id="history-chart" class="history-chart"></div>
+          </section>
+        </details>
       </aside>
 
       <section id="scene-wrap">
         <div id="scene" aria-label="世界地图场景：国家节点与链路示意"></div>
-        <div id="scene-hint">节点为抽象示意定位 · 体量随渗透度，外环随阻力，链路亮度随流动强度 · 点击节点查看本地反馈</div>
+        <div id="scene-hint">节点为抽象示意定位 · 点击节点查看本地反馈</div>
       </section>
 
       <aside id="right-column" class="column">
-        <section class="panel" id="nodes-panel">
-          <header class="panel-head">
+        <details class="detail-section" id="nodes-panel">
+          <summary class="detail-summary">
             <span class="panel-eyebrow" aria-hidden="true"></span>
-            <h2 class="panel-title">节点网络</h2>
-          </header>
-          <div id="nodes"></div>
-          <div id="links" class="link-list"></div>
-        </section>
+            <h2 class="panel-title">节点与链路</h2>
+          </summary>
+          <section class="panel detail-body">
+            <div id="nodes"></div>
+            <div id="links" class="link-list"></div>
+          </section>
+        </details>
 
-        <section class="panel" id="lineage-panel">
-          <header class="panel-head">
+        <details class="detail-section" id="lineage-panel">
+          <summary class="detail-summary">
             <span class="panel-eyebrow" aria-hidden="true"></span>
-            <h2 class="panel-title">谱系</h2>
-          </header>
-          <div id="lineage"></div>
-        </section>
+            <h2 class="panel-title">谱系分支</h2>
+          </summary>
+          <section class="panel detail-body">
+            <div id="lineage"></div>
+          </section>
+        </details>
 
-        <section class="panel" id="pending-panel">
-          <header class="panel-head">
+        <details class="detail-section" id="pending-panel">
+          <summary class="detail-summary">
             <span class="panel-eyebrow" aria-hidden="true"></span>
             <h2 class="panel-title">待生效链式事件</h2>
-          </header>
-          <div id="pending-list" class="pending-list"></div>
-        </section>
+          </summary>
+          <section class="panel detail-body">
+            <div id="pending-list" class="pending-list"></div>
+          </section>
+        </details>
 
-        <section class="panel" id="log-panel">
-          <header class="panel-head">
+        <details class="detail-section" id="log-panel">
+          <summary class="detail-summary">
             <span class="panel-eyebrow" aria-hidden="true"></span>
             <h2 class="panel-title">结算记录</h2>
-          </header>
-          <div id="log" class="log"></div>
-        </section>
+          </summary>
+          <section class="panel detail-body">
+            <div id="log" class="log"></div>
+          </section>
+        </details>
       </aside>
     </main>
 
@@ -117,12 +140,12 @@
         <p class="overlay-kicker">CIVILIZATION SANDBOX · HUD</p>
         <h2>文明走向沙盘</h2>
         <p class="lead">
-          每回合选择一张决策卡，调整规则与事件的触发权重；规则卡按概率随机结算，
+          每回合选择一张决策卡，调整规则与事件的触发权重；规则卡按权重结算，
           推动五条状态轴、四项抽象特质与节点网络走向不同结局。
           可反复重开，并在历史记录中对比不同路径。
         </p>
         <ul class="rules-list">
-          <li>决策影响本轮规则与事件的触发倾向，规则结算结果由权重随机产生。</li>
+          <li>决策影响本轮规则与事件的触发倾向，规则结算结果由权重确定性抽取产生。</li>
           <li>状态轴与特质取值 0–100，跨过低 / 中 / 高区间会改变场景外观与氛围。</li>
           <li>冲突只是高成本的破坏性分支，不构成胜利条件；结局为多种定性走向之一。</li>
         </ul>

@@ -1,60 +1,65 @@
 结局分布: {
-  "e_balanced": 173,
-  "e_common": 161,
-  "e_standoff": 46,
-  "e_peak": 11,
-  "e_steadfast": 9
+  "e_balanced": 177,
+  "e_common": 152,
+  "e_standoff": 51,
+  "e_peak": 13,
+  "e_steadfast": 7
 }
 轨迹标记分布: {
-  "resilientPersist": 392,
-  "confrontationPressure": 266,
-  "spreadDominant": 98,
-  "peak": 11,
-  "matureSteady": 11,
-  "stagnant": 1
+  "resilientPersist": 393,
+  "confrontationPressure": 239,
+  "broadReach": 400,
+  "spreadDominant": 96,
+  "routeSpecialist": 184,
+  "peak": 13,
+  "matureSteady": 13
 }
 阶段回合分布: {
-  "latent": 2191,
-  "confrontation": 820,
-  "mature": 189
+  "latent": 2171,
+  "confrontation": 772,
+  "spread": 69,
+  "mature": 185,
+  "decline": 3
 }
 路线回合分布: {
-  "integrate": 813,
-  "adapt": 533,
-  "fortify": 533,
-  "expansion": 795,
-  "stealth": 526
+  "integrate": 810,
+  "adapt": 526,
+  "fortify": 542,
+  "expansion": 803,
+  "stealth": 519
 }
 事件类别触发: {
-  "counter": 858,
-  "mutation": 689,
-  "environment": 644,
-  "opportunity": 624,
-  "spread": 573
+  "mutation": 631,
+  "counter": 896,
+  "environment": 488,
+  "opportunity": 750,
+  "spread": 617
 }
 事件直连 / 链式: {
-  "chained": 498,
-  "direct": 2890
+  "chained": 489,
+  "direct": 2893
 }
 事件触发次数: {
-  "ev_counter_watch": 236,
-  "ev_mut_hybrid": 160,
-  "ev_counter_hold": 391,
-  "ev_env_scarcity": 176,
-  "ev_env_outer": 115,
-  "ev_opp_alliance": 184,
-  "ev_opp_exchange": 242,
-  "ev_spread_routes": 132,
-  "ev_spread_word": 263,
-  "ev_opp_learning": 178,
-  "ev_mut_turn": 158,
-  "ev_spread_momentum": 167,
-  "ev_env_harvest": 164,
-  "ev_env_season": 189,
-  "ev_mut_diverge": 224,
-  "ev_mut_shift": 147,
-  "ev_counter_guard": 185,
-  "ev_counter_negotiate": 46,
-  "ev_opp_reform": 20,
-  "ev_spread_network": 11
+  "ev_mut_hybrid": 137,
+  "ev_counter_watch": 246,
+  "ev_counter_hold": 401,
+  "ev_env_scarcity": 119,
+  "ev_opp_learning": 182,
+  "ev_rare_align": 114,
+  "ev_opp_exchange": 259,
+  "ev_spread_routes": 136,
+  "ev_spread_word": 277,
+  "ev_opp_alliance": 178,
+  "ev_counter_guard": 207,
+  "ev_spread_network": 26,
+  "ev_env_season": 158,
+  "ev_env_outer": 84,
+  "ev_mut_shift": 141,
+  "ev_mut_diverge": 206,
+  "ev_env_harvest": 127,
+  "ev_spread_momentum": 178,
+  "ev_mut_turn": 120,
+  "ev_counter_negotiate": 42,
+  "ev_rare_specialist": 27,
+  "ev_opp_reform": 17
 }

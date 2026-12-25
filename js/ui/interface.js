@@ -105,7 +105,8 @@ export class Interface {
     const list = this.refs.decisionList;
     list.innerHTML = '';
     for (const decision of decisions) {
-      const card = document.createElement('div');
+      const card = document.createElement('button');
+      card.type = 'button';
       card.className = 'decision-card';
       card.dataset.id = decision.id;
 
@@ -120,12 +121,25 @@ export class Interface {
       const flavor = document.createElement('p');
       flavor.className = 'flavor';
       flavor.textContent = decision.flavor;
+
+      // 卡片主信息：核心倾向一句话；完整数值收进折叠区，避免开局铺满次要数字。
+      const outcome = document.createElement('p');
+      outcome.className = 'card-outcome';
+      outcome.textContent = this._outcomeLine(decision);
+
+      const details = document.createElement('details');
+      details.className = 'card-details';
+      const summary = document.createElement('summary');
+      summary.textContent = '详细数值';
       const chips = this._effectChips(decision.effects);
       chips.append(...this._traitChips(decision.traitEffects));
       const reachChip = this._reachChip(decision.reach);
       if (reachChip) chips.appendChild(reachChip);
+      details.append(summary, chips);
+      // 展开折叠区不触发选卡。
+      details.addEventListener('click', (event) => event.stopPropagation());
 
-      card.append(head, flavor, chips);
+      card.append(head, flavor, outcome, details);
       card.addEventListener('click', () => {
         if (this.picked) return;
         this.picked = true;
@@ -135,6 +149,21 @@ export class Interface {
       });
       list.appendChild(card);
     }
+  }
+
+  /** 由决策效果提炼一句主要倾向（最高收益轴 / 最高代价轴），次要数值不进入卡片主视图。 */
+  _outcomeLine(decision) {
+    const effects = Object.entries(decision.effects ?? {});
+    const pos = effects.filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])[0];
+    const neg = effects.filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1])[0];
+    const parts = [];
+    if (pos) parts.push(`${this.axisById[pos[0]]?.label ?? pos[0]} ↑`);
+    if (neg) parts.push(`${this.axisById[neg[0]]?.label ?? neg[0]} ↓`);
+    if (!parts.length) {
+      const trait = Object.entries(decision.traitEffects ?? {})[0];
+      if (trait) parts.push(`${this.traitById[trait[0]]?.label ?? trait[0]} ${trait[1] > 0 ? '↑' : '↓'}`);
+    }
+    return parts.length ? `倾向：${parts.join(' · ')}` : '权衡各类状态走向';
   }
 
   lockDecisions() {
@@ -266,6 +295,7 @@ export class Interface {
   /* ---------- 仪表盘与联动渲染 ---------- */
 
   updateDashboard(state, lineage) {
+    this.renderSummary(state, lineage);
     const dashboard = this.refs.dashboard;
     dashboard.innerHTML = '';
     for (const axis of this.axisMeta) {
@@ -323,6 +353,44 @@ export class Interface {
     this.renderLinks(state.links);
     this.renderLineage(lineage);
     this.renderPhaseBanner(state.phase);
+  }
+
+  /** 精简局势条：五轴小色块 + 一句概要 + 路线延续线索；详细数值留在折叠面板内。 */
+  renderSummary(state, lineage) {
+    const pips = this.refs.situationPips;
+    const summary = this.refs.situationSummary;
+    const trail = this.refs.situationTrail;
+    if (!pips || !summary) return;
+    pips.innerHTML = '';
+    for (const axis of this.axisMeta) {
+      const value = Math.round(finiteNumber(state[axis.id], 50));
+      const pip = document.createElement('span');
+      pip.className = 'pip';
+      pip.style.setProperty('--pip-color', axis.color);
+      pip.title = `${axis.label} ${value}`;
+      const fill = document.createElement('span');
+      fill.className = 'pip-fill';
+      fill.style.width = `${value}%`;
+      pip.appendChild(fill);
+      pips.appendChild(pip);
+    }
+
+    const entries = this.axisMeta.map((axis) => ({
+      label: axis.label,
+      value: finiteNumber(state[axis.id], 50),
+    }));
+    const high = [...entries].sort((a, b) => b.value - a.value)[0];
+    const low = [...entries].sort((a, b) => a.value - b.value)[0];
+    let headline = '局势平稳';
+    if (high && high.value >= 65) headline = `${high.label} 相对突出`;
+    else if (low && low.value <= 35) headline = `${low.label} 相对薄弱`;
+    summary.textContent = headline;
+
+    const affinity = state.routeAffinity ?? {};
+    const topRoute = Object.entries(affinity).sort((a, b) => b[1] - a[1])[0];
+    trail.textContent = topRoute && topRoute[1] > 0
+      ? `延续路线：${ROUTE_LABELS[topRoute[0]] ?? topRoute[0]} ×${topRoute[1]}`
+      : '';
   }
 
   renderTraits(traits) {

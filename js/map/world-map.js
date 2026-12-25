@@ -137,7 +137,7 @@ export class WorldMap {
     this.container = container;
     this.disposed = false;
     this.fallback = false;
-    this.selectedId = null;
+    this.selectedId = null; // 默认不展开节点详情；点击节点才显示，再次点击关闭
     this._idToGeo = new Map(Object.entries(NODE_GEO).map(([id, geo]) => [id, geo]));
 
     let svg = null;
@@ -196,7 +196,8 @@ export class WorldMap {
     this._onNodeClick = (event) => {
       const group = event.target.closest('.map-node');
       if (!group) return;
-      this.selectedId = group.dataset.nodeId;
+      const id = group.dataset.nodeId;
+      this.selectedId = this.selectedId === id ? null : id;
       this._renderDetail();
       this._refreshSelection();
     };
@@ -285,7 +286,7 @@ export class WorldMap {
     if (palette) this.target.palette = palette;
 
     if (!this.selectedId || !this.target.nodes.some((n) => n.id === this.selectedId)) {
-      this.selectedId = this.target.nodes[0]?.id ?? null;
+      this.selectedId = null;
     }
 
     this._renderAtmosphere();

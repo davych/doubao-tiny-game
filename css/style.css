@@ -559,6 +559,66 @@ table.history td { font-variant-numeric: tabular-nums; }
 .history-empty { font-size: 12.5px; color: var(--text-dim); padding: 10px 0; }
 
 /* ==========================================================================
+   精简局势条（默认常驻；详细数值在折叠分区内）
+   ========================================================================== */
+.situation-strip {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 22px; border-bottom: 1px solid var(--hairline);
+  background: rgba(14, 20, 28, 0.55);
+}
+.situation-pips { display: flex; gap: 7px; flex-shrink: 0; }
+.pip {
+  width: 26px; height: 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); overflow: hidden;
+}
+.pip-fill { display: block; height: 100%; border-radius: 999px; background: var(--pip-color, var(--cyan)); }
+.situation-main { display: flex; align-items: baseline; gap: 12px; min-width: 0; flex: 1; }
+.situation-summary { font-size: 13.5px; font-weight: 600; letter-spacing: 0.3px; white-space: nowrap; }
+.situation-trail {
+  font-size: 12px; color: var(--text-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   折叠详情分区（面板默认收起，按需展开）
+   ========================================================================== */
+.detail-section {
+  background: var(--panel); border: 1px solid var(--panel-border);
+  border-radius: var(--radius); box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(8px); overflow: hidden;
+}
+.detail-summary {
+  display: flex; align-items: center; gap: 9px;
+  padding: 12px 16px; cursor: pointer; list-style: none;
+  user-select: none;
+}
+.detail-summary::-webkit-details-marker { display: none; }
+.detail-summary .panel-title { margin: 0; }
+.detail-body {
+  border: none; border-top: 1px solid var(--hairline);
+  border-radius: 0; box-shadow: none; backdrop-filter: none;
+  padding: 14px 16px;
+}
+.detail-body::before { display: none; }
+
+/* ==========================================================================
+   决策卡：主视图只保留核心选择与主要倾向，数值收进折叠区
+   ========================================================================== */
+.decision-card { font-family: inherit; color: var(--text); text-align: left; }
+.card-outcome { font-size: 12px; color: var(--text); margin: 2px 0 8px; letter-spacing: 0.2px; }
+.card-details { margin-top: 2px; }
+.card-details summary {
+  font-size: 11.5px; color: var(--text-dim); cursor: pointer; list-style: none;
+}
+.card-details summary::-webkit-details-marker { display: none; }
+.card-details summary::before { content: '▸ '; }
+.card-details[open] summary::before { content: '▾ '; }
+.card-details .chips { margin-top: 8px; }
+
+/* 节点详情浮层：未选中节点时不占位 */
+.map-detail:empty { display: none; }
+
+/* ==========================================================================
    响应式
    ========================================================================== */
 @media (max-width: 1100px) {

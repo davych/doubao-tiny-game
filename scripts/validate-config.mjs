@@ -216,6 +216,25 @@ if (strainCfg.maxStrains !== undefined && (!(strainCfg.maxStrains >= 1) || strai
   errors.push('axes.strain.maxStrains 应在 1–6 之间');
 }
 
+// 长期路线倾向配置
+const legacyCfg = axes.legacy ?? {};
+if (legacyCfg.affinityGain !== undefined && (!finiteNumber(legacyCfg.affinityGain) || legacyCfg.affinityGain < 0 || legacyCfg.affinityGain > 5)) {
+  errors.push('axes.legacy.affinityGain 应在 0–5 之间');
+}
+if (legacyCfg.pressureDecay !== undefined && (!finiteNumber(legacyCfg.pressureDecay) || legacyCfg.pressureDecay < 0 || legacyCfg.pressureDecay > 1)) {
+  errors.push('axes.legacy.pressureDecay 应在 0–1 之间');
+}
+if (legacyCfg.affinityBonusPer !== undefined && (!finiteNumber(legacyCfg.affinityBonusPer) || legacyCfg.affinityBonusPer < 0 || legacyCfg.affinityBonusPer > 2)) {
+  errors.push('axes.legacy.affinityBonusPer 应在 0–2 之间');
+}
+
+function checkRouteRanges(routes, where) {
+  for (const [rid, range] of Object.entries(routes ?? {})) {
+    if (!ROUTE_IDS.has(rid)) errors.push(`${where}: 未知路线 "${rid}"`);
+    checkRange(range, where, `路线 ${rid} 选择次数`);
+  }
+}
+
 // 决策卡：10–12 张，route 合法
 const decisions = decisionsDoc.decisions;
 if (decisions.length < 10 || decisions.length > 12) errors.push(`决策卡数量应在 10–12，实际 ${decisions.length}`);
@@ -254,7 +273,7 @@ for (const r of rules) {
 
 // 条件事件
 const events = eventsDoc.events ?? [];
-if (events.length < 16 || events.length > 20) errors.push(`事件数量应在 16–20，实际 ${events.length}`);
+if (events.length < 16 || events.length > 24) errors.push(`事件数量应在 16–24，实际 ${events.length}`);
 const categoryCount = {};
 const eventIds = new Set(events.map((e) => e.id));
 for (const ev of events) {
@@ -314,6 +333,7 @@ for (const ev of events) {
       }
     }
   }
+  if (c.routes) checkRouteRanges(c.routes, `事件 ${ev.id}`);
 }
 for (const cat of CATEGORIES) {
   if (!categoryCount[cat]) errors.push(`事件类别缺少卡片: ${cat}`);
@@ -335,6 +355,7 @@ for (const e of endings) {
   for (const axis of Object.keys(e.condition.all ?? {})) {
     if (!axisIds.has(axis)) errors.push(`结局 ${e.id}: 未知状态轴 "${axis}"`);
   }
+  if (e.condition.routes) checkRouteRanges(e.condition.routes, `结局 ${e.id}`);
   for (const marker of e.markers ?? []) {
     if (!MARKER_SET.has(marker)) errors.push(`结局 ${e.id}: 未知轨迹标记 "${marker}"`);
   }
